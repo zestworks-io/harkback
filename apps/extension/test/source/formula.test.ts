@@ -228,7 +228,7 @@ describe("audit: cells of aligned rows, display style, the letter a", () => {
     document.body.innerHTML = `<p>x <math id="d" alttext="{\\displaystyle d_{k}}"><semantics><msub><mi>d</mi><mi>k</mi></msub></semantics></math> y</p>`;
     const r = document.createRange();
     r.selectNodeContents(document.querySelector("#d")!);
-    expect(formulaSelection(r)).toMatchObject({ tex: "{d_{k}}", symbol: "{d_{k}}" });
+    expect(formulaSelection(r)).toMatchObject({ tex: "d_{k}", symbol: "d_{k}" });
   });
 
   it("does not take the article a for the symbol a", () => {

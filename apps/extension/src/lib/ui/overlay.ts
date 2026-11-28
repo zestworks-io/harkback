@@ -1,5 +1,5 @@
 import { ownHosts } from "../source/extract";
-import { STYLES } from "./styles";
+import { CARD_WIDTH, STYLES } from "./styles";
 
 export interface Overlay {
   host: HTMLElement;
@@ -28,7 +28,7 @@ export function runsRtl(range: Range): boolean {
 }
 
 /** Puts a card under a selection: its start edge lines up with the start of the selection, which is its right edge in right-to-left text. */
-export function placeNear(el: HTMLElement, rect: DOMRect | null, width = 400, rtl = false): void {
+export function placeNear(el: HTMLElement, rect: DOMRect | null, width = CARD_WIDTH, rtl = false): void {
   const viewport = document.documentElement.clientWidth || window.innerWidth;
   const anchor = rtl ? (rect?.right ?? viewport - 16) - width : (rect?.left ?? 16);
   const left = Math.max(8, Math.min(anchor, viewport - width - 8));

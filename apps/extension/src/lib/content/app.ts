@@ -574,7 +574,7 @@ export class ContentApp {
         const waiting = new ExplainCard(this.lang, this.waitingHandlers(), this.info?.models ?? []);
         const lookup = { card: waiting, done: false };
         this.lookup = lookup;
-        placeNear(waiting.el, lastRect(range), 380, runsRtl(range));
+        placeNear(waiting.el, lastRect(range), undefined, runsRtl(range));
         this.ensureOverlay().root.append(waiting.el);
         const source = this.detect();
         void find(range, page, () => this.mayLookUp(source))
@@ -691,7 +691,7 @@ export class ContentApp {
       ),
     };
     this.session = session;
-    placeNear(session.card.el, lastRect(range), 380, runsRtl(range));
+    placeNear(session.card.el, lastRect(range), undefined, runsRtl(range));
     this.ensureOverlay().root.append(session.card.el);
     port.onMessage.addListener((m) => this.onPortMessage(session, m));
     port.onDisconnect.addListener(() => {
@@ -750,7 +750,7 @@ export class ContentApp {
     if (!sel) return null;
     return {
       request: { tex: sel.tex, ...(sel.symbol ? { symbol: sel.symbol } : {}), definitions: definitionsFor(page, sel.tex, sel.element) },
-      view: { tex: sel.tex, ...(sel.symbol ? { symbol: sel.symbol } : {}), original: sel.element },
+      view: { tex: sel.tex, ...(sel.symbol ? { symbol: sel.symbol } : {}), ...(sel.mathml ? { original: sel.mathml } : {}) },
       quotesOnPage: true,
     };
   }
@@ -915,8 +915,10 @@ export class ContentApp {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
     const text = sel.toString().trim();
-    if (!text || text.length > MAX_SELECTION) return;
+    if (text.length > MAX_SELECTION) return;
     const range = sel.getRangeAt(0).cloneRange();
+    // MathJax 3 draws a formula's glyphs with CSS and keeps its text out of the selection: selected, it has no text.
+    if (!text && !formulaSelection(range)) return;
     const rect = lastRect(range);
     if (!rect) return;
     this.hideTrigger();

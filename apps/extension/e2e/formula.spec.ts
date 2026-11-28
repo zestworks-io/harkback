@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, openArxiv, readEvents, seedSettings, sendToActiveTab, stubSettings, test } from "./harness";
 import type { StubReply } from "./stub-server";
 
@@ -128,6 +128,99 @@ test("prose with a little math in it is still explained as a term", async ({ con
   await explainContents(page, sw, "#p-before");
   await expect(page.locator("[data-hb=understood]")).toBeEnabled();
   expect(stub.requests[0]!.body.messages.at(-1)!.content).not.toContain("<formula>");
+});
+
+const mathSite = (url: string) => stubSettings(url, { sites: [{ pattern: "blog.example.com", autoScan: true }] });
+/** Opens the page of rendered formulas once the settings change has registered the content script for its site. */
+async function openMathPage(context: BrowserContext, sw: Parameters<typeof sendToActiveTab>[0]): Promise<Page> {
+  let page!: Page;
+  await expect(async () => {
+    page = await context.newPage();
+    await page.goto("https://blog.example.com/math/attention");
+    // Nothing is selected, so this only checks that the page has a content script to receive it.
+    await sendToActiveTab(sw, { type: "explain-selection" });
+  }).toPass({ timeout: 20_000 });
+  return page;
+}
+
+const blogAttention = "\\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V";
+
+test("explains a formula KaTeX drew on a blog, read from the TeX it keeps, with the page's definitions", async ({ context, sw, stub }) => {
+  await seedSettings(sw, mathSite(stub.url));
+  stub.queue.push(attentionReply);
+  const page = await openMathPage(context, sw);
+  await explainContents(page, sw, "#k-eq .katex-html");
+  const card = page.locator("[data-hb=card]");
+  await expect(card.locator("[data-hb=formula-gist]")).toContainText("Each query is compared with every key");
+  await expect(card.locator("[data-hb=formula] math")).toHaveCount(1);
+  const prompt = stub.requests[0]!.body.messages.at(-1)!.content;
+  expect(prompt).toContain(`Formula: <formula>${blogAttention}</formula>`);
+  expect(prompt).toContain("Let d_k denote the dimension of the queries and keys.");
+  expect(prompt).toContain("where Q, K and V are the matrices of queries, keys and values.");
+  await page.locator("[data-hb=symbol][data-tex='Q']").hover();
+  await expect(page.locator("[data-hb=formula] .hb-hl")).toHaveCount(1);
+});
+
+test("a letter selected in a KaTeX formula is explained as its symbol", async ({ context, sw, stub }) => {
+  await seedSettings(sw, mathSite(stub.url));
+  stub.queue.push(symbolReply);
+  const page = await openMathPage(context, sw);
+  await page.evaluate(() => {
+    // d with its subscript k, as the reader drags across them.
+    const d = [...document.querySelectorAll("#k-eq .katex-html .mord")].find((el) => el.textContent?.replace(/\u200b/g, "") === "dk")!;
+    const range = document.createRange();
+    range.selectNodeContents(d);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(range);
+  });
+  await sendToActiveTab(sw, { type: "explain-selection" });
+  await expect(page.locator("[data-hb=card] [data-hb=formula-gist]")).toContainText("d_k is the length");
+  expect(stub.requests[0]!.body.messages.at(-1)!.content).toContain("Selected symbol: d_k");
+});
+
+test("a MathJax 3 formula, which has no text to select, gets the Explain button and is read from its MathML", async ({
+  context,
+  sw,
+  stub,
+}) => {
+  await seedSettings(sw, mathSite(stub.url));
+  stub.queue.push(attentionReply);
+  const page = await openMathPage(context, sw);
+  await page.locator("#m-eq mjx-container").waitFor();
+  await page.evaluate(() => {
+    const range = document.createRange();
+    range.selectNode(document.querySelector("#m-eq mjx-container")!);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(range);
+  });
+  expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe("");
+  await page.keyboard.press("Shift");
+  await page.locator("[data-hb=explain-button]").click();
+  await expect(page.locator("[data-hb=card] [data-hb=formula-gist]")).toContainText("Each query is compared");
+  expect(stub.requests[0]!.body.messages.at(-1)!.content).toContain(
+    "Formula: <formula>\\mathrm{softmax}(\\frac{QK^{T}}{\\sqrt{d_{k}}})V</formula>",
+  );
+});
+
+test("a card opened at the right edge of the window stays inside it", async ({ context, sw, stub }) => {
+  await seedSettings(sw, mathSite(stub.url));
+  const page = await openMathPage(context, sw);
+  await page.setViewportSize({ width: 700, height: 700 });
+  await page.evaluate(() => {
+    // The last word of a line that runs to the right edge.
+    const p = document.querySelector("#k-where")!;
+    const text = p.lastChild as Text;
+    const range = document.createRange();
+    range.setStart(text, text.data.lastIndexOf("values"));
+    range.setEnd(text, text.data.lastIndexOf("values") + 6);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(range);
+  });
+  await sendToActiveTab(sw, { type: "explain-selection" });
+  const card = page.locator("[data-hb=card]");
+  await expect(page.locator("[data-hb=understood]")).toBeEnabled();
+  const box = (await card.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(700 - 8);
 });
 
 test("in the PDF reader, a formula of an arXiv paper is read from its HTML version", async ({ context, sw, stub, extensionId }) => {

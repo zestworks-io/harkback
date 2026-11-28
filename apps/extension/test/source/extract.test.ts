@@ -81,12 +81,12 @@ describe("contextForRange", () => {
     expect(ctx.paragraphId).toBe(first.paragraphId);
   });
 
-  it("handles a selection inside a formula", () => {
+  it("handles a selection inside a formula: all it shows is the formula, as its LaTeX", () => {
     const ctx = contextForRange(
       page,
       rangeOf((r) => r.selectNodeContents(doc.getElementById("m-w")!)),
     )!;
-    expect(ctx.selection).toBe("W");
+    expect(ctx.selection).toBe("W_0+BA");
     expect(ctx.paragraph).toContain("The update is W_0+BA where the rank is small.");
   });
 

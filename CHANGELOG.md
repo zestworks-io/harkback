@@ -2,6 +2,18 @@
 
 All notable changes to Harkback. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Explain formulas on blogs, Q&A sites and Wikipedia.** _Explain a formula_ now works wherever a page draws its formulas with KaTeX, MathJax (versions 2, 3 and 4) or Wikipedia's math, not only on arXiv: Stack Exchange, Distill, course notes and most technical blogs. The formula is read from the TeX or MathML the page keeps beside what it draws, so the card shows the exact formula, and the sentences that define its symbols are found as on arXiv. Select a letter of a KaTeX or MathJax 2 formula, such as the _d_ of _d<sub>k</sub>_, to get the card of that symbol. A MathJax 3 formula has no text to select, but selecting it now brings up the _Explain_ button.
+
+### Fixed
+
+- **Prose around a formula reads as you see it.** Selecting a sentence with a KaTeX formula in it sent the formula three times (its glyphs and two hidden copies) to the model; it is now sent once, as its TeX.
+- **Aligned equations show whole.** The card of one row of an aligned equation on arXiv drew only the cell you selected, while its symbol rows covered the whole row; it now shows the whole row.
+- **Cards stay on screen.** A card opened near the right edge of the window could run 12 pixels past it, cutting off its close button.
+
 ## 1.0.10 - 2026-11-23
 
 ### Added

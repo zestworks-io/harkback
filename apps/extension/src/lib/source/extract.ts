@@ -1,5 +1,6 @@
 import { Readability } from "@mozilla/readability";
 import type { Locator } from "@harkback/spec";
+import { formulaElement, isFormula, mathHost, shownText } from "./formula";
 import { profileFor } from "./site-profiles";
 import { isArxivUrl } from "./source-id";
 
@@ -220,8 +221,9 @@ export function extractPage(doc: Document, url: string, rootOverride?: Element):
     if (node.nodeType !== ELEMENT) return;
     const el = node as Element;
     if (SKIP.has(el.localName) || isHidden(el)) return;
-    if (el.localName === "math") {
-      add(el, el.getAttribute("alttext") ?? el.textContent ?? "");
+    // A formula is read as its LaTeX, whichever renderer drew it, and not as the glyphs and screen-reader copy it is drawn with.
+    if (isFormula(el)) {
+      add(el, mathHost(el)?.tex ?? el.textContent ?? "");
       return;
     }
     for (let c = el.firstChild; c; c = c.nextSibling) visit(c);
@@ -294,13 +296,13 @@ export function rangeFor(page: ExtractedPage, start: number, end: number): Range
 
 function segmentFor(page: ExtractedPage, node: Node): Segment | undefined {
   const el = node.nodeType === ELEMENT ? (node as Element) : node.parentElement;
-  const target: Node = el?.closest("math") ?? node;
+  const target: Node = formulaElement(el) ?? node;
   return page.segments.find((s) => s.node === target);
 }
 
 function leaf(node: Node | null | undefined, last: boolean): Node | null {
   let n = node ?? null;
-  while (n && n.nodeType === ELEMENT && (n as Element).localName !== "math" && n.firstChild) n = last ? n.lastChild : n.firstChild;
+  while (n && n.nodeType === ELEMENT && !isFormula(n as Element) && n.firstChild) n = last ? n.lastChild : n.firstChild;
   return n;
 }
 
@@ -340,11 +342,19 @@ function outsideContext(range: Range, selection: string): SelectionContext {
 }
 
 export function contextForRange(page: ExtractedPage, range: Range): SelectionContext | null {
-  const selection = normalizeWs(range.toString());
-  if (!selection) return null;
+  const raw = normalizeWs(range.toString());
+  if (!raw) return null;
   const start = boundaryOffset(page, range.startContainer, range.startOffset, false);
   const end = boundaryOffset(page, range.endContainer, range.endOffset, true);
-  if (start === null || end === null || end < start) return outsideContext(range, selection);
+  if (start === null || end === null || end < start) return outsideContext(range, raw);
+  // Around a formula, the page text holds it once, as LaTeX, where the range also holds the glyphs and the copies a renderer
+  // keeps. Inside one, the selection is the letters shown, and the whole formula selected is its LaTeX.
+  const common = range.commonAncestorContainer;
+  const formula = formulaElement(common.nodeType === ELEMENT ? (common as Element) : common.parentElement);
+  const pageText = normalizeWs(page.text.slice(start, end));
+  const shown = formula ? normalizeWs(shownText(common, range).replace(/\u200b/g, "")) : "";
+  const allOfIt = formula !== null && shown === normalizeWs(shownText(formula).replace(/\u200b/g, ""));
+  const selection = (formula && !allOfIt ? shown : pageText) || raw;
   const first = blockAt(page.blocks, start);
   if (!first) return outsideContext(range, selection);
   const last = blockAt(page.blocks, Math.max(start, end - 1)) ?? first;

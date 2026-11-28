@@ -7,8 +7,10 @@ export interface FormulaSelection {
   tex: string;
   /** Set when one symbol was selected: that symbol, as LaTeX. */
   symbol?: string;
-  /** The page's `<math>` element. */
+  /** The formula on the page: a `<math>`, or the element a renderer (KaTeX, MathJax) draws it in. */
   element: Element;
+  /** The formula's MathML, shown on the card as the page draws it; without it the LaTeX is typeset. */
+  mathml?: Element;
   /** The equation number printed beside a display equation, without brackets. */
   number?: string;
 }
@@ -116,8 +118,25 @@ const LETTERLIKE: Record<string, string> = Object.fromEntries(
   ).flatMap(([letters, style]) => [...letters].map((c) => [c, `\\${style}{${c.normalize("NFKC")}}`])),
 );
 
+/** MathML's `mathvariant` values and the LaTeX command of each; italic and normal need none. */
+const VARIANTS: Record<string, string> = {
+  bold: "mathbf",
+  "bold-italic": "bm",
+  "double-struck": "mathbb",
+  script: "mathcal",
+  "bold-script": "mathcal",
+  fraktur: "mathfrak",
+  "bold-fraktur": "mathfrak",
+  "sans-serif": "mathsf",
+  monospace: "mathtt",
+};
+
 function token(text: string): string {
-  const s = text.trim().replace(/−/g, "-");
+  // Function application and invisible times are not drawn, so not written.
+  const s = text
+    .trim()
+    .replace(/−/g, "-")
+    .replace(/[\u2061-\u2064]/g, "");
   if ([...s].length === 1) {
     const styled = mathLetter(s);
     if (styled) return styled;
@@ -139,6 +158,9 @@ export function texOfMathml(el: Element): string {
       return "";
     case "mi": {
       const s = (el.textContent ?? "").trim();
+      // KaTeX and MathJax style a plain letter with an attribute (<mi mathvariant="bold">W</mi>) rather than Unicode's alphabets.
+      const variant = VARIANTS[el.getAttribute("mathvariant") ?? ""];
+      if (variant && [...s].length === 1 && mathLetter(s) === null) return `\\${variant}{${token(s)}}`;
       if ([...s].length <= 1) return token(s);
       // LaTeXML runs styled letters together (𝐖𝐗 for \mathbf{W}\mathbf{X}): each is a symbol of its own.
       if ([...s].every((c) => mathLetter(c) !== null)) return join([...s].map(token));
@@ -235,25 +257,120 @@ export function symbolsOf(tex: string): string[] {
   return out;
 }
 
+/**
+ * Elements a math renderer draws a formula in: KaTeX, MathJax 3 and 4, MathJax 2 (whose TeX is in the script after the
+ * frame), and Wikipedia. A bare `<math>`, as arXiv's LaTeXML writes it, is a formula too.
+ */
+const RENDERED = '.katex, mjx-container, [id^="MathJax-Element-"][id$="-Frame"], .mwe-math-element';
+/** Text a renderer keeps for screen readers, copying or its source, which the reader does not see. */
+const UNSEEN =
+  "annotation, annotation-xml, .katex-mathml, mjx-assistive-mml, .MJX_Assistive_MathML, .MathJax_Preview, .mwe-math-mathml-a11y, script, style";
+
+/** A formula drawn on the page: its LaTeX, its MathML when the page has it, and whether it is shown on a line of its own. */
+export interface MathHost {
+  tex: string;
+  mathml?: Element;
+  display: boolean;
+}
+
+/** LaTeX as a renderer keeps it, without the display style and the braces Wikipedia wraps around it. */
+function cleanTex(tex: string): string {
+  let t = tex.trim();
+  const wrapped = /^\{\\(?:displaystyle|textstyle)\s*([\s\S]*)\}$/.exec(t);
+  if (wrapped && groupEnd(t, 0) === t.length) t = wrapped[1]!;
+  return t.replace(/\\displaystyle\s*/g, "").trim();
+}
+
+/** Whether `el` is a formula of its own: a renderer's drawing, or a `<math>` outside one. */
+export function isFormula(el: Element): boolean {
+  return el.localName === "math" ? !el.parentElement?.closest(RENDERED) : el.matches(RENDERED);
+}
+
+/** The formula `el` is in: the element a renderer draws it in, or the page's `<math>`; null outside any formula. */
+export function formulaElement(el: Element | null): Element | null {
+  return el?.closest(RENDERED) ?? el?.closest("math") ?? null;
+}
+
+/** Whether a formula is shown on a line of its own. */
+export function isDisplay(el: Element): boolean {
+  return el.localName === "math" ? el.getAttribute("display") === "block" : (mathHost(el)?.display ?? false);
+}
+
+/** What a formula element holds; null when the page keeps neither its LaTeX nor its MathML (KaTeX set to draw HTML only). */
+export function mathHost(el: Element): MathHost | null {
+  const withMathml = (tex: string | null | undefined, mathml: Element | null | undefined, display: boolean): MathHost | null => {
+    const t = cleanTex(tex || (mathml ? texOfMathml(mathml) : ""));
+    return t ? { tex: t, ...(mathml ? { mathml } : {}), display } : null;
+  };
+  if (el.localName === "math") return withMathml(el.getAttribute("alttext"), el, el.getAttribute("display") === "block");
+  if (el.matches(".katex")) {
+    const mathml = el.querySelector(".katex-mathml math");
+    const tex = mathml?.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+    return withMathml(tex, mathml, !!el.closest(".katex-display") || mathml?.getAttribute("display") === "block");
+  }
+  if (el.localName === "mjx-container") {
+    // MathJax 4 can keep the LaTeX on the MathML; MathJax 3 keeps only the MathML, for screen readers.
+    const mathml = el.querySelector("mjx-assistive-mml math");
+    const tex = el.getAttribute("data-latex") ?? mathml?.getAttribute("data-latex");
+    return withMathml(tex, mathml, el.getAttribute("display") === "true" || mathml?.getAttribute("display") === "block");
+  }
+  if (el.matches(".mwe-math-element")) {
+    const mathml = el.querySelector("math");
+    const tex = mathml?.getAttribute("alttext") ?? el.querySelector("img")?.getAttribute("alt");
+    return withMathml(tex, mathml, mathml?.getAttribute("display") === "block" || !!el.querySelector(".mwe-math-fallback-image-display"));
+  }
+  // MathJax 2: the frame, then <script type="math/tex" id="MathJax-Element-N">.
+  const script = el.ownerDocument.getElementById(el.id.replace(/-Frame$/, ""));
+  const type = script?.localName === "script" ? (script.getAttribute("type") ?? "") : "";
+  const mathml = el.querySelector(".MJX_Assistive_MathML math");
+  return withMathml(type.startsWith("math/tex") ? script!.textContent : null, mathml, /mode\s*=\s*display/.test(type));
+}
+
 function nonSpace(s: string): number {
   return s.replace(/\s/g, "").length;
 }
 
-/** Characters of a range as the reader sees them: the TeX source arXiv keeps in an annotation is not shown, so not counted. */
-function shownCharacters(range: Range, math: Element): { total: number; inMath: number } {
-  const root = range.commonAncestorContainer;
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+function unseen(n: Node): boolean {
+  return !!n.parentElement?.closest(UNSEEN);
+}
+
+/** The pieces of text under `node` the reader sees, cut to `range` when one is given, each with whether it is in `formula`. */
+function* shownPieces(node: Node, range?: Range): Generator<{ text: string; node: Text }> {
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n = node.nodeType === Node.TEXT_NODE ? node : walk.nextNode(); n; n = walk.nextNode()) {
+    const textNode = n as Text;
+    if (unseen(textNode) || (range && !range.intersectsNode(textNode))) continue;
+    const from = range && textNode === range.startContainer ? range.startOffset : 0;
+    const to = range && textNode === range.endContainer ? range.endOffset : textNode.data.length;
+    yield { text: textNode.data.slice(from, to), node: textNode };
+    if (node.nodeType === Node.TEXT_NODE) break;
+  }
+}
+
+/** The text of a node as the reader sees it, or of the part of it in `range`. */
+export function shownText(node: Node, range?: Range): string {
+  let out = "";
+  for (const piece of shownPieces(node, range)) out += piece.text;
+  return out;
+}
+
+/**
+ * Characters of a range as the reader sees them: the TeX and MathML a renderer keeps for its source or for screen readers
+ * are not shown, so not counted. A formula drawn without text (MathJax 3's glyphs are CSS, its SVG paths) counts as many
+ * characters as its MathML has.
+ */
+function shownCharacters(range: Range, formula: Element): { total: number; inMath: number } {
   let total = 0;
   let inMath = 0;
-  for (let n = root.nodeType === Node.TEXT_NODE ? root : walk.nextNode(); n; n = walk.nextNode()) {
-    const textNode = n as Text;
-    if (!range.intersectsNode(textNode) || textNode.parentElement?.closest("annotation, annotation-xml")) continue;
-    const from = textNode === range.startContainer ? range.startOffset : 0;
-    const to = textNode === range.endContainer ? range.endOffset : textNode.data.length;
-    const count = nonSpace(textNode.data.slice(from, to));
+  for (const piece of shownPieces(range.commonAncestorContainer, range)) {
+    const count = nonSpace(piece.text);
     total += count;
-    if (math.contains(textNode)) inMath += count;
-    if (root.nodeType === Node.TEXT_NODE) break;
+    if (formula.contains(piece.node)) inMath += count;
+  }
+  if (inMath === 0 && formula.localName !== "math" && nonSpace(shownText(formula)) === 0) {
+    const drawn = nonSpace(mathHost(formula)?.mathml?.textContent ?? "");
+    total += drawn;
+    inMath += drawn;
   }
   return { total, inMath };
 }
@@ -282,7 +399,7 @@ function numberOf(el: Element): string | undefined {
 
 /** A <math>'s LaTeX as the page gives it, without the display style LaTeXML adds to aligned cells. */
 export function texOfCell(math: Element): string {
-  return (math.getAttribute("alttext")?.trim() || texOfMathml(math)).replace(/\\displaystyle\s*/g, "").trim();
+  return cleanTex(math.getAttribute("alttext")?.trim() || texOfMathml(math));
 }
 
 /** A row of an aligned equation, read as one formula: its cells' LaTeX joined. */
@@ -290,29 +407,94 @@ function rowSelection(row: Element, maths: Element[]): FormulaSelection | null {
   const tex = join(maths.map(texOfCell));
   if (!tex) return null;
   const number = numberOf(row);
+  // The card typesets the joined LaTeX: one cell's MathML is part of the row only.
   return { tex, element: maths[0]!, ...(number ? { number } : {}) };
 }
 
 /**
+ * Letters as they are compared: MathJax 2 draws them from Unicode's math alphabets (𝑑 for d), accents are drawn as
+ * characters of their own (r̂, KaTeX's ˆ), and KaTeX pads with zero-width spaces.
+ */
+function fold(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[\s\u200b{}_^ˆ˜¯‾→˙¨′']/g, "");
+}
+
+/** A symbol's letters as a renderer draws them: \alpha_{i} is αi, \mathbf{W} is W. */
+function glyphsOf(tex: string): string {
+  return fold(tex.replace(/\\([A-Za-z]+)/g, (_, name: string) => (STYLED.has(name) ? "" : (SYMBOLS[name] ?? ""))));
+}
+
+/** A symbol without its scripts: c for c^{FP32}, X for X_ℓ. */
+function baseOf(symbol: string): string {
+  return symbol.replace(/[_^](\{(?:[^{}]|\{[^{}]*\})*\}|\\[A-Za-z]+|.)/g, "");
+}
+
+/**
+ * The symbol of `tex` that letters selected in a drawn formula are: the symbol drawn with exactly those letters (dk for
+ * d_k), or else the one symbol whose base letter they are (d for d_k).
+ */
+function symbolOfGlyphs(tex: string, selected: string): string | undefined {
+  const text = fold(selected);
+  if (!text) return undefined;
+  const symbols = symbolsOf(tex);
+  for (const test of [(s: string) => glyphsOf(s), (s: string) => glyphsOf(baseOf(s))]) {
+    const found = symbols.filter((s) => test(s) === text);
+    if (found.length === 1) return found[0];
+    if (found.length > 1) return undefined;
+  }
+  return undefined;
+}
+
+/** The formula a selection inside a renderer's drawing is, or the symbol of it the selected letters are. */
+function renderedSelection(range: Range, formula: Element, host: MathHost): FormulaSelection {
+  const sel: FormulaSelection = { tex: host.tex, element: formula, ...(host.mathml ? { mathml: host.mathml } : {}) };
+  const only = symbolsOf(host.tex);
+  if (only.length === 1 && texKey(only[0]!) === texKey(host.tex)) return { ...sel, symbol: host.tex };
+  const selected = shownText(range.commonAncestorContainer, range);
+  if (nonSpace(selected) === nonSpace(shownText(formula))) return sel;
+  const symbol = symbolOfGlyphs(host.tex, selected);
+  return symbol ? { ...sel, symbol } : sel;
+}
+
+/** The formulas a range touches, each once: a renderer's `<math>` copy is part of its drawing, not a formula of its own. */
+function formulasIn(common: Element, range: Range): Element[] {
+  return [...common.querySelectorAll(`${RENDERED}, math`)].filter(
+    (m) => range.intersectsNode(m) && formulaElement(m.parentElement) === null,
+  );
+}
+
+/**
  * The formula a selection is, or the symbol of one; null when the selection is prose, even prose with a little math in it.
- * Reads LaTeXML's markup: `<math alttext>`, and display equations in `table.ltx_equation` with their number beside them.
+ * Reads LaTeXML's markup (`<math alttext>`, display equations in `table.ltx_equation` with their number beside them), and
+ * formulas drawn by KaTeX, MathJax and Wikipedia, whose LaTeX or MathML the page keeps beside the drawing.
  */
 export function formulaSelection(range: Range): FormulaSelection | null {
   const common = asElement(range.commonAncestorContainer);
   if (!common) return null;
-  const inside = common.closest("math");
+  const inside = formulaElement(common);
   let math: Element;
+  if (inside && inside.localName !== "math") {
+    const host = mathHost(inside);
+    return host ? renderedSelection(range, inside, host) : null;
+  }
   if (inside) {
     math = inside;
   } else {
-    const hits = [...common.querySelectorAll("math")].filter((m) => range.intersectsNode(m));
+    const hits = formulasIn(common, range);
     const row = hits[0]?.closest(ROW);
     // A whole aligned equation: one row of a display equation, which LaTeXML splits into a <math> per cell.
-    if (hits.length > 1 && row && hits.every((m) => m.closest("tr") === row)) return rowSelection(row, hits);
+    if (hits.length > 1 && row && hits.every((m) => m.localName === "math" && m.closest("tr") === row)) return rowSelection(row, hits);
     if (hits.length !== 1) return null;
-    math = hits[0]!;
-    const shown = shownCharacters(range, math);
+    const shown = shownCharacters(range, hits[0]!);
     if (shown.total === 0 || shown.inMath / shown.total < MATH_SHARE) return null;
+    if (hits[0]!.localName !== "math") {
+      const host = mathHost(hits[0]!);
+      return host ? { tex: host.tex, element: hits[0]!, ...(host.mathml ? { mathml: host.mathml } : {}) } : null;
+    }
+    math = hits[0]!;
   }
   const cell = texOfCell(math);
   if (!cell) return null;
@@ -320,7 +502,7 @@ export function formulaSelection(range: Range): FormulaSelection | null {
   const cells = [...(math.closest(ROW)?.querySelectorAll("math") ?? [])];
   const tex = cells.length > 1 ? join(cells.map(texOfCell)) : cell;
   const number = numberOf(math);
-  const sel: FormulaSelection = { tex, element: math, ...(number ? { number } : {}) };
+  const sel: FormulaSelection = { tex, element: math, ...(cells.length > 1 ? {} : { mathml: math }), ...(number ? { number } : {}) };
   if (!inside) return sel;
 
   // One identifier selected, or a letter of one: climb to the identifier with its scripts.
@@ -375,7 +557,7 @@ export function definitionsFor(page: ExtractedPage, tex: string, at?: Element): 
   const symbols = symbolsOf(tex);
   if (symbols.length === 0) return [];
   const atIndex = at ? page.blocks.findIndex((b) => b.el === at || b.el.contains(at)) : -1;
-  const display = at?.getAttribute("display") === "block";
+  const display = !!at && isDisplay(at);
   type Candidate = { text: string; score: number; order: number };
   const sentences: Candidate[] = [];
   page.blocks.forEach((b, i) => {
@@ -400,7 +582,6 @@ export function definitionsFor(page: ExtractedPage, tex: string, at?: Element): 
   });
   const picked = new Set<Candidate>();
   // The page often names a symbol without the scripts the formula gives it, or with others: c for c^{FP32}, X_ℓ for X.
-  const base = (symbol: string) => symbol.replace(/[_^](\{(?:[^{}]|\{[^{}]*\})*\}|\\[A-Za-z]+|.)/g, "");
   for (const symbol of symbols) {
     const find = (test: (text: string) => boolean) =>
       sentences
@@ -408,7 +589,7 @@ export function definitionsFor(page: ExtractedPage, tex: string, at?: Element): 
         .sort((a, b) => b.score - a.score || a.order - b.order)
         .slice(0, PER_SYMBOL);
     let best = find(symbolMatcher(symbol));
-    if (best.length === 0) best = find(symbolMatcher(base(symbol), { scripted: true }));
+    if (best.length === 0) best = find(symbolMatcher(baseOf(symbol), { scripted: true }));
     for (const s of best) picked.add(s);
   }
   const out: FormulaDefinition[] = [];

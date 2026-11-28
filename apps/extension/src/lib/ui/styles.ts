@@ -7,6 +7,9 @@ const DARK = `
     color-scheme: dark;
   `;
 
+/** The explanation card's width, which placing a card near the right edge of the window relies on. */
+export const CARD_WIDTH = 400;
+
 export const STYLES = `
 :host { all: initial; }
 * { box-sizing: border-box; }
@@ -25,7 +28,7 @@ export const STYLES = `
 button:focus-visible, input:focus-visible { outline: 2px solid var(--hb-accent); outline-offset: 2px; }
 
 .hb-card {
-  position: absolute; width: 400px; max-width: calc(100vw - 16px);
+  position: absolute; width: ${CARD_WIDTH}px; max-width: calc(100vw - 16px);
   display: flex; flex-direction: column; max-height: min(72vh, 680px); overflow: hidden;
   background: var(--hb-bg); border: 1px solid var(--hb-border); border-radius: 14px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 32px -8px rgba(0, 0, 0, 0.22); padding: 0;
