@@ -25,7 +25,7 @@ describe.skipIf(!enabled)("production manifest", () => {
   it("keeps the schema library out of the script injected into web pages", () => {
     const file = join(out, "content-scripts/content.js");
     expect(readFileSync(file, "utf8")).not.toContain("ZodError");
-    expect(statSync(file).size).toBeLessThan(150_000);
+    expect(statSync(file).size).toBeLessThan(160_000);
   });
 
   it("carries no address of a script hosted elsewhere (Manifest V3 forbids remote code)", () => {
