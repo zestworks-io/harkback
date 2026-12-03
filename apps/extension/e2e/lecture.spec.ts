@@ -34,8 +34,10 @@ test("draws the caption track, underlines a known term in it and explains it at 
     await expect(strip(lecture)).toContainText("LoRA", { timeout: 4000 });
   }).toPass({ timeout: 25_000 });
 
-  // The browser no longer draws the track; Harkback's line shows the cue without its markup.
-  expect(await lecture.evaluate(() => document.querySelector("video")!.textTracks[0]!.mode)).toBe("hidden");
+  // The browser's caption menu still has the track on; its drawing is hidden by a style, and Harkback's line shows the cue
+  // without its markup.
+  expect(await lecture.evaluate(() => document.querySelector("video")!.textTracks[0]!.mode)).toBe("showing");
+  await expect(lecture.locator("video[data-hb-cues-hidden]")).toHaveCount(1);
   await expect(strip(lecture).locator("div")).toHaveText(["we fine-tune with", "LoRA"]);
   // While captions are on only they are read: one underline, in the caption, none in the page's text.
   await expect(lecture.locator("[data-hb=mark]")).toHaveCount(1);
@@ -74,4 +76,20 @@ test("reads the page as a page when captions are off", async ({ context, sw, stu
   await expect(strip(lecture)).toBeHidden({ timeout: 4000 });
   // The intro paragraph mentions LoRA: read as on any page.
   await expect(lecture.locator("[data-hb=mark]")).toHaveCount(1, { timeout: 6000 });
+});
+
+test("reads the page as a page while its video, captions on by default, has not been played", async ({ context, sw, stub }) => {
+  await seedSettings(sw, stubSettings(stub.url, SITES));
+  await knowLora(context);
+
+  const lecture = await context.newPage();
+  // The intro paragraph mentions LoRA: underlined as on any page, with no caption line drawn.
+  await expect(async () => {
+    await lecture.goto(LECTURE);
+    await expect(lecture.locator("[data-hb=mark]")).toHaveCount(1, { timeout: 4000 });
+  }).toPass({ timeout: 25_000 });
+  await lecture.waitForTimeout(1500);
+  await expect(lecture.locator("[data-hb=mark]")).toHaveCount(1);
+  await expect(strip(lecture)).toBeHidden();
+  expect(await lecture.evaluate(() => document.querySelector("video")!.textTracks[0]!.mode)).toBe("showing");
 });
