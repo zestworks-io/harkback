@@ -58,6 +58,28 @@ export const test = base.extend<{ stub: StubServer; context: BrowserContext; sw:
     await context.route("https://example.github.io/**", (route) => page("devblog/post.html")(route));
     // Formulas drawn by KaTeX and MathJax, on a site the test build may run on; routes added later take precedence.
     await context.route("https://blog.example.com/math/**", (route) => page("rendered-math.html")(route));
+    // A lecture page with a video and its WebVTT caption track, as Coursera, edX or Panopto serve them.
+    await context.route("https://lectures.example.com/**", (route) => {
+      const file = pathOf(route);
+      if (file === "/blank.webm") {
+        // Media is fetched in byte ranges; without them the browser cannot seek.
+        const body = readFileSync(path.join(root, "fixtures/video/blank.webm"));
+        const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers()["range"] ?? "");
+        const from = range ? Number(range[1]) : 0;
+        const to = range?.[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+        return route.fulfill({
+          status: range ? 206 : 200,
+          headers: {
+            "content-type": "video/webm",
+            "accept-ranges": "bytes",
+            ...(range ? { "content-range": `bytes ${from}-${to}/${body.length}` } : {}),
+          },
+          body: body.subarray(from, to + 1),
+        });
+      }
+      if (file === "/lecture.vtt") return route.fulfill({ contentType: "text/vtt; charset=utf-8", body: fixture("video/lecture.vtt") });
+      return page("video/lecture.html")(route);
+    });
     await context.route("https://www.youtube.com/**", (route) =>
       route.fulfill({ contentType: "text/html; charset=utf-8", body: fixture("youtube/watch.html") }),
     );

@@ -119,6 +119,7 @@ export default defineConfig({
             "*://*.example.github.io/*",
             "*://youtube.com/*",
             "*://*.youtube.com/*",
+            "*://lectures.example.com/*",
             "*://github.com/*",
             "*://notion.so/*",
             "*://*.notion.so/*",
