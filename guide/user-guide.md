@@ -16,6 +16,7 @@
 - [Importing from Zotero](#importing-from-zotero)
 - [Site rules](#site-rules)
 - [YouTube captions](#youtube-captions)
+- [Lecture video captions](#lecture-video-captions)
 - [GitHub, Notion and Google Docs](#github-notion-and-google-docs)
 - [Pages that look private](#pages-that-look-private)
 - [Keyboard and shortcuts](#keyboard-and-shortcuts)
@@ -207,7 +208,7 @@ A rule saved with _Remember for this site_ while the settings page is open appea
 
 ## YouTube captions
 
-Add YouTube under _Sites_ with the _+ YouTube captions_ button, press _Save changes_ and allow site access when the browser asks. Nothing runs on YouTube before that. Then open a video and turn on captions (CC).
+Add YouTube under _Sites_ with the _+ Video captions_ button (it also adds Coursera, edX and Panopto), press _Save changes_ and allow site access when the browser asks. Nothing runs on YouTube before that. Then open a video and turn on captions (CC).
 
 - **Hints.** A term you have looked up before is underlined in the caption line, and hovering the underline shows what you understood and where. The captions move on after a few seconds, so a hint is only there while its line is.
 - **Explain.** Pause the video (the caption stays), select the term in the caption with the mouse (double-click a word, or drag across several) and press _Explain_ or `Alt+Shift+E`. The explanation uses the captions you have already watched as its context, so a definition the speaker gave earlier can be quoted ("defined in source"). Text from before you opened the page, or after the point you have reached, is not available.
@@ -216,6 +217,16 @@ Add YouTube under _Sites_ with the _+ YouTube captions_ button, press _Save chan
 - **Privacy.** Only the caption line on screen is read; no caption file is downloaded. The underlines are drawn by Harkback, not in YouTube's page. A _Sensitive_ rule for `youtube.com` makes explanations use a local model, as on any site. The _Preview_ button is not offered on video pages.
 - **Automatic captions.** Captions written by speech recognition have no capitals, spell acronyms out and mishear names, so caption lines are matched more loosely than pages. On a line without capitals a short acronym matches in lower case (`lora` for LoRA, `gpt` for GPT), but not a name written like a word (`Loss`) or a common word (`SET`); letters spelled out are read as one word (`r l h f`, `g.p.t.`); a name of six letters or more may differ by one letter, and one of twelve or more by two (`quantisation`, `finetuning`); and a short name may be heard as a word that sounds the same and is close in spelling (`laura` for LoRA). The hint names the text it matched.
 - **Limits.** A name misheard as something quite different (`lower` for LoRA) is not matched. Only `youtube.com/watch` is supported; in full-screen mode the player hides Harkback's hints (use theater mode).
+
+## Lecture video captions
+
+On any other site you add, a video with standard captions (a WebVTT `<track>`, as Coursera, edX, Panopto and most conference and course sites use) works like YouTube once you turn its captions on. The _+ Video captions_ button adds Coursera, edX and Panopto; add any other site with _+ Add site_.
+
+- **The caption line.** Harkback draws the captions itself, in a line over the bottom of the video, so that they can be underlined and selected; the browser's or the player's own caption line is hidden while it does. Turn captions off and the line goes away.
+- **Hints and explain.** As on YouTube: a term you have looked up before is underlined in the line, and you pause the video, select the term and press _Explain_. The captions you have watched are the context.
+- **The page.** While captions are on, only they are read; the rest of the page is not scanned. With captions off the page is read as any page, so an article with a video in it is unaffected until you turn the video's captions on.
+- **Records.** The lookup is recorded with the page and the playback position (`12:34`). The source link opens the page; it cannot jump to the moment, as it does for YouTube.
+- **Limits.** Only a video in the page itself is read, not one in an embedded frame (Khan Academy's YouTube videos, Panopto inside a course site). A player that shows captions without a caption track is not read. In full screen the captions go back to the browser or the player, without Harkback's hints, until you leave full screen.
 
 ## GitHub, Notion and Google Docs
 

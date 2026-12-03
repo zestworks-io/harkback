@@ -2,6 +2,12 @@
 
 All notable changes to Harkback. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Captions of lecture videos on any site.** On Coursera, edX, Panopto and any other site you add, a video's standard caption track (WebVTT) is read like YouTube's captions once you turn them on: terms you have looked up before are underlined in the caption line, and you can pause, select a term and explain it with the captions you have watched as context. The lookup is recorded with its playback position. Harkback draws the caption line itself, over the video, in place of the browser's or the player's, so that it can be underlined and selected; in full screen the captions go back to the player. With captions off the page is read as any page. The _+ YouTube captions_ button is now _+ Video captions_ and adds Coursera, edX and Panopto as well.
+
 ## 1.0.11 - 2026-11-28
 
 ### Added
