@@ -68,7 +68,7 @@ export class TrackTracker {
     return typeof t === "number" && Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0;
   }
 
-  /** Starts reading. `onSettled` runs once now and whenever the cue changes; `onReset` when captions turn on or off, or another video opens. */
+  /** Starts reading. `onSettled` runs whenever the cue changes; `onReset` when captions turn on or off, or another video opens. */
   watch(onSettled: () => void, onReset: () => void): () => void {
     this.onSettled = onSettled;
     this.onReset = onReset;
@@ -79,7 +79,6 @@ export class TrackTracker {
       // Nobody is watching a hidden tab; reading resumes when it is shown again.
       if (!this.doc.hidden) this.sync(true);
     }, POLL_MS);
-    onSettled();
     return () => {
       clearInterval(poll);
       clearTimeout(this.lineTimer);

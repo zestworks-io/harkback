@@ -90,13 +90,13 @@ describe("TrackTracker", () => {
     const track = new FakeTrack("captions", "showing");
     addVideo([new FakeTrack("chapters", "hidden"), track]);
     start();
-    expect(settled).toHaveBeenCalledTimes(1);
+    expect(settled).not.toHaveBeenCalled();
     track.cue("we fine-tune with LoRA");
     expect(track.mode).toBe("hidden");
     expect(tracker.active()).toBe(true);
     expect(stripLines()).toEqual(["we fine-tune with LoRA"]);
     expect(tracker.page().text).toBe("we fine-tune with LoRA");
-    expect(settled).toHaveBeenCalledTimes(2);
+    expect(settled).toHaveBeenCalledTimes(1);
   });
 
   it("reads a hidden track a custom player draws, and hides the player's own line", () => {

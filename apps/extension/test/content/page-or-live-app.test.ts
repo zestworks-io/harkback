@@ -7,6 +7,7 @@ import type { PageInfo, Request } from "../../src/lib/messaging/messages";
 import { reunionCards } from "../../src/lib/records/reunion-cards";
 import { detectSource } from "../../src/lib/source/source-id";
 import { pageFromLines } from "../../src/lib/video/caption-page";
+import { createTrackSource } from "../../src/lib/video/track-source";
 import { world } from "../helpers";
 
 const DAY = 86_400_000;
@@ -80,7 +81,6 @@ function source(): PageSource {
       watch(settled, reset) {
         onSettled = settled;
         onReset = reset;
-        settled();
         return () => undefined;
       },
       context: () => null,
@@ -94,8 +94,9 @@ beforeEach(async () => {
   isActive = false;
   document.documentElement.innerHTML = `<head></head><body><main><p>We fine-tune with LoRA.</p></main><div id="cap"></div></body>`;
   const app = new ContentApp(rpc, "open", source());
-  await app.start();
+  const started = app.start();
   await settle(2500);
+  await started;
 });
 
 afterEach(() => {
@@ -125,5 +126,36 @@ describe("ContentApp with a page-or-live source", () => {
     document.querySelector("main")!.append(p);
     await settle(2500);
     expect(marks()).toBe(2);
+  });
+});
+
+describe("ContentApp with a lecture video's caption track", () => {
+  it("underlines a known term in the captions, and reads the page again when they are turned off", async () => {
+    document.documentElement.innerHTML = `<head></head><body><p>Intro text.</p><div><div><video></video></div></div></body>`;
+    const video = document.querySelector("video")!;
+    video.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 640, height: 360, right: 640, bottom: 360, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    const listeners = new Set<() => void>();
+    const track = {
+      kind: "captions",
+      mode: "showing" as TextTrackMode,
+      activeCues: [] as { text: string; startTime: number }[],
+      addEventListener: (_: string, f: () => void) => listeners.add(f),
+      removeEventListener: (_: string, f: () => void) => listeners.delete(f),
+    };
+    Object.defineProperty(video, "textTracks", { value: [track], configurable: true });
+    Object.defineProperty(video, "currentTime", { value: 12, configurable: true });
+    const app = new ContentApp(rpc, "open", createTrackSource(document));
+    const started = app.start();
+    await settle(2500);
+    await started;
+    expect(marks()).toBe(0);
+    track.activeCues = [{ text: "we fine-tune with LoRA", startTime: 0 }];
+    for (const f of listeners) f();
+    await settle();
+    expect(marks()).toBe(1);
+    track.mode = "disabled";
+    await settle(1200);
+    expect(marks()).toBe(0);
   });
 });

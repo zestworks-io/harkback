@@ -104,7 +104,7 @@ export interface LiveSource {
   text(): string;
   /**
    * While not active, the page is read like any other page: a page that has a video on it, whose captions are read only while
-   * they are turned on. Such a source calls `onSettled` once when watching starts, and `onReset` whenever `active()` changes.
+   * they are turned on. The app reads it first itself; the source calls `onReset` whenever `active()` changes.
    */
   pageWhenInactive?: boolean;
 }
@@ -271,8 +271,8 @@ export class ContentApp {
       if (this.source?.live) this.source.live.watch(this.onLiveSettled, this.onLiveReset);
       if (!this.source?.live || this.source.live.pageWhenInactive) this.observe();
     }
-    // The first read of live text is started by the watcher itself.
-    if (!(first && this.source?.live)) await this.scan();
+    // The first read of live text is started by the watcher itself; a page that is read as a page until captions are on reads now.
+    if (!(first && this.source?.live && !this.source.live.pageWhenInactive)) await this.scan();
     void this.refreshLock();
   }
 
