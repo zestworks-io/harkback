@@ -1,5 +1,6 @@
-import type { Block, ExtractedPage, Segment, SelectionContext } from "../source/extract";
+import type { ExtractedPage, SelectionContext } from "../source/extract";
 import { CaptionBuffer } from "./caption-buffer";
+import { contextFromBuffer, pageFromLines } from "./caption-page";
 import { allowCaptionSelection, setSelectable } from "./caption-select";
 import { isWatchPage, videoIdFromUrl } from "./youtube";
 
@@ -93,28 +94,7 @@ export class CaptionTracker {
   /** What is on screen now as a page: one block per caption line, lines apart from each other. */
   page(): ExtractedPage {
     const container = this.doc.querySelector(SELECTORS.captionWindow);
-    const lines = container ? this.lineElements(container) : [];
-    let text = "";
-    const segments: Segment[] = [];
-    const blocks: Block[] = [];
-    for (const el of lines) {
-      const walker = this.doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
-      const start = text.length + (text ? 1 : 0);
-      let own = "";
-      const mine: Segment[] = [];
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        const data = (n as Text).data;
-        if (!data) continue;
-        mine.push({ node: n, start: start + own.length, end: start + own.length + data.length });
-        own += data;
-      }
-      if (!/\S/.test(own)) continue;
-      if (text) text += "\n";
-      text += own;
-      segments.push(...mine);
-      blocks.push({ id: `b${blocks.length}`, el, start, end: start + own.length, section: "" });
-    }
-    return { root: container ?? this.doc.body, text, segments, blocks, abstractFirstSentence: "" };
+    return pageFromLines(this.doc, container, container ? this.lineElements(container) : []);
   }
 
   /** Everything shown so far, including what is on screen now; what a quoted definition is checked against. */
@@ -126,16 +106,7 @@ export class CaptionTracker {
   /** The text around a selection from what has been shown, or null when it was never on screen. */
   context(selection: string): SelectionContext | null {
     this.record();
-    const found = this.buffer.context(selection);
-    if (!found) return null;
-    const exact = found.matched;
-    return {
-      selection: exact,
-      paragraph: found.paragraph,
-      paragraphId: `${this.videoId ?? "video"}:${found.t}`,
-      section: "",
-      locator: { exact: exact.slice(0, 500), prefix: found.prefix, suffix: found.suffix, t: found.t },
-    };
+    return contextFromBuffer(this.buffer, this.videoId ?? "video", selection);
   }
 
   private videoElement(): HTMLVideoElement | null {
