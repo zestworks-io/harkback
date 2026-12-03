@@ -102,6 +102,11 @@ export interface LiveSource {
   context(selection: string): SelectionContext | null;
   /** Everything shown so far: what a quoted definition is checked against. */
   text(): string;
+  /**
+   * While not active, the page is read like any other page: a page that has a video on it, whose captions are read only while
+   * they are turned on. Such a source calls `onSettled` once when watching starts, and `onReset` whenever `active()` changes.
+   */
+  pageWhenInactive?: boolean;
 }
 
 /** Where a page's text and identity come from when it is not an ordinary web page. */
@@ -264,7 +269,7 @@ export class ContentApp {
       // Live text tells when it has changed; the page-wide observer would fire on every caption.
       // Watching lasts as long as the page does.
       if (this.source?.live) this.source.live.watch(this.onLiveSettled, this.onLiveReset);
-      else this.observe();
+      if (!this.source?.live || this.source.live.pageWhenInactive) this.observe();
     }
     // The first read of live text is started by the watcher itself.
     if (!(first && this.source?.live)) await this.scan();
@@ -274,7 +279,7 @@ export class ContentApp {
   async scan(): Promise<void> {
     const info = this.info;
     const gen = ++this.scanGen;
-    if (this.source?.live && !this.live()) {
+    if (this.source?.live && !this.source.live.pageWhenInactive && !this.live()) {
       this.layer?.clear();
       return;
     }
@@ -400,6 +405,8 @@ export class ContentApp {
   private observe(): void {
     if (this.observer || typeof MutationObserver === "undefined") return;
     this.observer = new MutationObserver((records) => {
+      // Captions say themselves when they have changed.
+      if (this.live()) return;
       const host = this.overlay?.host;
       if (
         host &&
@@ -424,7 +431,7 @@ export class ContentApp {
       return;
     }
     this.changedWhileHidden = false;
-    if (!this.source && location.href !== this.href) {
+    if ((!this.source || this.source.live?.pageWhenInactive) && location.href !== this.href) {
       // Another page of a single-page app: the rules, the source and the card no longer apply.
       this.href = location.href;
       this.endSession();
