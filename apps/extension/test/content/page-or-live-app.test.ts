@@ -103,7 +103,21 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const markEls = (): Element[] => {
+  const host = [...document.documentElement.children].find((e) => e.shadowRoot);
+  return [...(host?.shadowRoot?.querySelectorAll('[data-hb="mark"]') ?? [])];
+};
+
 describe("ContentApp with a page-or-live source", () => {
+  it("draws the underline in a bright variant on captions, which sit on a dark background, and plainly on the page", async () => {
+    expect(markEls().map((m) => m.classList.contains("hb-on-dark"))).toEqual([false]);
+    isActive = true;
+    caption("and LoRA again");
+    onReset();
+    await settle(2500);
+    expect(markEls().map((m) => m.classList.contains("hb-on-dark"))).toEqual([true]);
+  });
+
   it("reads the page like any page while the live source is inactive", () => {
     expect(marks()).toBe(1);
   });

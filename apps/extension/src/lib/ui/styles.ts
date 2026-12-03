@@ -179,5 +179,6 @@ button.hb-trigger:hover:not(:disabled) { background: var(--hb-primary); color: v
 .hb-mark { position: absolute; height: 0; border-bottom: 2px dashed rgba(46, 75, 214, 0.6); pointer-events: none; }
 @media (prefers-color-scheme: dark) { :host(:not([data-theme="light"])) .hb-mark { border-bottom-color: rgba(142, 162, 255, 0.7); } }
 :host([data-theme="dark"]) .hb-mark { border-bottom-color: rgba(142, 162, 255, 0.7); }
+.hb-mark.hb-on-dark, :host .hb-mark.hb-on-dark { border-bottom: 2px solid rgba(255, 210, 80, 0.95); }
 @media (prefers-reduced-motion: reduce) { .hb-card, .hb-trigger, .hb-body.hb-loading, .hb-pending { animation: none; } }
 `;

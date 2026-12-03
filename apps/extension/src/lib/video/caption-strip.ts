@@ -1,5 +1,8 @@
 import { allowCaptionSelection, setSelectable } from "./caption-select";
 
+/** Room left below the caption line for a player's controls. */
+const CONTROLS_PX = 64;
+
 /** Marks Harkback's caption line. */
 export const STRIP_ATTR = "data-hb-captions";
 
@@ -83,7 +86,7 @@ export class CaptionStrip {
     return el;
   }
 
-  /** Over the bottom of the video, where captions usually are, and as wide as it at most. */
+  /** Over the bottom of the video, above its controls, where captions usually are, and as wide as it at most. */
   private readonly place = (): void => {
     const el = this.el;
     const video = this.video;
@@ -93,7 +96,8 @@ export class CaptionStrip {
     const x = win?.scrollX ?? 0;
     const y = win?.scrollY ?? 0;
     el.style.setProperty("left", `${r.left + x + r.width / 2}px`, "important");
-    el.style.setProperty("top", `${r.bottom + y - r.height * 0.08}px`, "important");
+    // Clear of a control bar along the bottom (the browser's own is about 60 pixels tall), as the browser's captions are.
+    el.style.setProperty("top", `${r.bottom + y - Math.max(CONTROLS_PX, r.height * 0.12)}px`, "important");
     el.style.setProperty("max-width", `${Math.max(200, r.width * 0.9)}px`, "important");
     el.style.setProperty("--hb-cap-size", `${Math.max(14, Math.round(r.height * 0.045))}px`);
   };

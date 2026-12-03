@@ -82,10 +82,11 @@ export class ReunionLayer {
     private readonly onAction: (card: ReunionCard, action: ReunionAction, range: Range) => void,
   ) {}
 
-  show(entries: readonly { card: ReunionCard; range: Range }[]): void {
+  /** `onDark`: the terms are in captions, drawn on a dark background over a video, where the usual underline is hard to see. */
+  show(entries: readonly { card: ReunionCard; range: Range }[], onDark = false): void {
     this.clear();
     for (const { card, range } of entries) {
-      const mark = h("div", { className: "hb-mark", "data-hb": "mark" });
+      const mark = h("div", { className: onDark ? "hb-mark hb-on-dark" : "hb-mark", "data-hb": "mark" });
       this.overlay.root.append(mark);
       this.items.push({ card, range, mark });
     }

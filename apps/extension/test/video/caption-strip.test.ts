@@ -41,6 +41,11 @@ describe("CaptionStrip", () => {
     expect(top).toBeLessThan(410);
   });
 
+  it("sits above a player's control bar", () => {
+    strip.show(video, ["hello"]);
+    expect(parseFloat(strip.element!.style.top)).toBeLessThanOrEqual(410 - 64);
+  });
+
   it("hides when there is nothing to show", () => {
     strip.show(video, ["hello"]);
     strip.show(video, []);

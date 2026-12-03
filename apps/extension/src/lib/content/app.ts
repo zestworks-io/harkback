@@ -339,7 +339,8 @@ export class ContentApp {
     });
     if (entries.length === 0) return;
     this.layer ??= new ReunionLayer(this.ensureOverlay(), this.lang, (card, action, range) => this.onReunionAction(card, action, range));
-    this.layer.show(entries);
+    // Captions are drawn on a dark background over the video.
+    this.layer.show(entries, this.live() !== null);
     this.reportShown(
       sourceId,
       entries.map((e) => e.card),
