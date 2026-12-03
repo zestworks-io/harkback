@@ -157,7 +157,7 @@ export const REGIONAL_RESEARCH_SITES: Readonly<Record<string, readonly string[]>
 };
 
 /** Video sites whose captions are read. Never part of the research sites: the reader adds them on purpose. */
-export const VIDEO_SITES: readonly string[] = ["youtube.com"];
+export const VIDEO_SITES: readonly string[] = ["youtube.com", "coursera.org", "edx.org", "panopto.com"];
 
 /** Sites whose pages are mostly private. A page there that cannot be judged public is asked about before anything is sent. */
 export const PRIVATE_BY_DEFAULT_SITES: readonly string[] = ["notion.so", "docs.google.com"];

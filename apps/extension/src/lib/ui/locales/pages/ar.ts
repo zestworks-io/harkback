@@ -132,12 +132,12 @@ export const pages_ar: Readonly<Record<string, string>> = {
   Sensitive: "حساس",
   Disabled: "معطّل",
   "+ Add site": "+ إضافة موقع",
-  "+ YouTube captions": "+ ترجمات YouTube",
-  "Added YouTube. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
-    "تمت إضافة YouTube. احفظ لمنح إذن الوصول إلى الموقع؛ يسأل المتصفح مرة واحدة. فعّل الترجمات (CC) أثناء المشاهدة.",
-  "YouTube already has a rule.": "لدى YouTube قاعدة بالفعل.",
-  "YouTube is not among the suggested sites; add it when you want it. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of YouTube's page.":
-    "YouTube ليس ضمن المواقع المقترحة؛ أضفه متى شئت. يقرأ Harkback الترجمات التي يعرضها المشغّل فقط ولا ينزّل ملفات الترجمة، والخطوط التحتية ليست جزءًا من صفحة YouTube.",
+  "+ Video captions": "+ ترجمات الفيديو",
+  "Added YouTube, Coursera, edX and Panopto. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
+    "تمت إضافة YouTube وCoursera وedX وPanopto. احفظ لمنح إذن الوصول إلى المواقع؛ يسأل المتصفح مرة واحدة. شغّل الترجمات (CC) أثناء المشاهدة.",
+  "These video sites already have rules.": "لدى مواقع الفيديو هذه قواعد بالفعل.",
+  "Video sites are not among the suggested sites; add them when you want them. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of the site's page.":
+    "مواقع الفيديو ليست ضمن المواقع المقترحة؛ أضفها متى شئت. يقرأ Harkback الترجمات التي يعرضها المشغّل فقط ولا ينزّل ملفات الترجمة، والتسطير ليس جزءًا من صفحة الموقع.",
   "+ Suggested research sites": "+ مواقع بحثية مقترحة",
   "Added {n} sites. Save to grant site access; the browser asks once.":
     "تمت إضافة {n#one=موقع واحد|two=موقعين|few=# مواقع|many=# موقعًا|other=# موقع}. احفظ لمنح إذن الوصول إلى المواقع؛ يسأل المتصفح مرة واحدة.",

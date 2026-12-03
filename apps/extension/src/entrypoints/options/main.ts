@@ -160,19 +160,15 @@ async function main(): Promise<void> {
       render();
     });
 
-    const addYouTube = h(
-      "button",
-      { type: "button", className: "add", "data-hb": "add-youtube" },
-      L("+ YouTube 字幕", "+ YouTube captions"),
-    );
+    const addYouTube = h("button", { type: "button", className: "add", "data-hb": "add-youtube" }, L("+ 视频字幕", "+ Video captions"));
     addYouTube.addEventListener("click", () => {
       suggestMessage =
         addVideoSites(draft.sites) > 0
           ? L(
-              "已添加 YouTube。点击保存后，浏览器会询问网站访问权限。播放时请打开字幕（CC）。",
-              "Added YouTube. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.",
+              "已添加 YouTube、Coursera、edX 和 Panopto。点击保存后，浏览器会询问网站访问权限。播放时请打开字幕（CC）。",
+              "Added YouTube, Coursera, edX and Panopto. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.",
             )
-          : L("YouTube 已有规则。", "YouTube already has a rule.");
+          : L("这些视频网站都已有规则。", "These video sites already have rules.");
       render();
     });
 
@@ -509,8 +505,8 @@ async function main(): Promise<void> {
                 "p",
                 { className: "note" },
                 L(
-                  "YouTube 不在推荐网站里，需要时单独添加。Harkback 只读取播放器正在显示的字幕，不会下载字幕文件；字幕里划线的词也不会出现在 YouTube 页面的代码中。",
-                  "YouTube is not among the suggested sites; add it when you want it. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of YouTube's page.",
+                  "视频网站不在推荐网站里，需要时单独添加。Harkback 只读取播放器正在显示的字幕，不会下载字幕文件；字幕里划线的词也不会出现在网站页面的代码中。",
+                  "Video sites are not among the suggested sites; add them when you want them. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of the site's page.",
                 ),
               ),
             ],

@@ -132,12 +132,12 @@ export const pages_fr: Readonly<Record<string, string>> = {
   Sensitive: "Sensible",
   Disabled: "Désactivé",
   "+ Add site": "+ Ajouter un site",
-  "+ YouTube captions": "+ Sous-titres YouTube",
-  "Added YouTube. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
-    "YouTube ajouté. Enregistrez pour accorder l’accès ; le navigateur demande une seule fois. Activez les sous-titres (CC) pendant la lecture.",
-  "YouTube already has a rule.": "YouTube a déjà une règle.",
-  "YouTube is not among the suggested sites; add it when you want it. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of YouTube's page.":
-    "YouTube ne fait pas partie des sites suggérés ; ajoutez-le si vous le souhaitez. Harkback ne lit que les sous-titres affichés par le lecteur, ne télécharge aucun fichier de sous-titres, et les soulignements ne font pas partie de la page YouTube.",
+  "+ Video captions": "+ Sous-titres vidéo",
+  "Added YouTube, Coursera, edX and Panopto. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
+    "YouTube, Coursera, edX et Panopto ajoutés. Enregistrez pour accorder l’accès ; le navigateur demande une fois. Activez les sous-titres (CC) pendant la lecture.",
+  "These video sites already have rules.": "Ces sites vidéo ont déjà des règles.",
+  "Video sites are not among the suggested sites; add them when you want them. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of the site's page.":
+    "Les sites vidéo ne font pas partie des sites suggérés ; ajoutez-les si vous le souhaitez. Harkback ne lit que les sous-titres affichés par le lecteur et ne télécharge aucun fichier de sous-titres, et les soulignements ne font pas partie de la page du site.",
   "+ Suggested research sites": "+ Sites de recherche suggérés",
   "Added {n} sites. Save to grant site access; the browser asks once.":
     "{n} sites ajoutés. Enregistrez pour accorder l’accès ; le navigateur ne demande qu’une fois.",

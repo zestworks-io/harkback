@@ -21,6 +21,17 @@ describe("video sites", () => {
     expect(effectiveRule(rules, "https://www.youtube.com/watch?v=dQw4w9WgXcQ").autoScan).toBe(true);
   });
 
+  it("cover the lecture sites' video pages", () => {
+    const rules: SiteRule[] = [];
+    addVideoSites(rules);
+    for (const url of [
+      "https://www.coursera.org/learn/ml/lecture/abc",
+      "https://learning.edx.org/course/course-v1:x/block-v1:y",
+      "https://uni.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=1",
+    ])
+      expect(effectiveRule(rules, url).autoScan).toBe(true);
+  });
+
   it("are not scanned until added, and are not among the research sites", () => {
     expect(effectiveRule([], "https://www.youtube.com/watch?v=dQw4w9WgXcQ").autoScan).toBe(false);
     for (const p of VIDEO_SITES) expect(SUGGESTED_RESEARCH_SITES).not.toContain(p);
@@ -31,8 +42,9 @@ describe("video sites", () => {
 
   it("add nothing twice and leave a rule the reader already has alone", () => {
     const rules: SiteRule[] = [{ pattern: "YouTube.com", sensitive: true }];
+    expect(addVideoSites(rules)).toBe(VIDEO_SITES.length - 1);
+    expect(rules[0]).toEqual({ pattern: "YouTube.com", sensitive: true });
     expect(addVideoSites(rules)).toBe(0);
-    expect(rules).toEqual([{ pattern: "YouTube.com", sensitive: true }]);
   });
 
   it("keep a sensitive rule in force for a video", () => {

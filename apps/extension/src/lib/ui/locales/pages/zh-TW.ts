@@ -131,12 +131,12 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   Sensitive: "敏感",
   Disabled: "停用",
   "+ Add site": "+ 新增網站",
-  "+ YouTube captions": "+ YouTube 字幕",
-  "Added YouTube. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
-    "已新增 YouTube。儲存後即可授予網站存取權限，瀏覽器只會詢問一次。觀看時請開啟字幕（CC）。",
-  "YouTube already has a rule.": "YouTube 已有規則。",
-  "YouTube is not among the suggested sites; add it when you want it. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of YouTube's page.":
-    "YouTube 不在建議的網站中，需要時請自行新增。Harkback 只讀取播放器正在顯示的字幕，不會下載字幕檔；字幕上的底線也不屬於 YouTube 頁面本身。",
+  "+ Video captions": "+ 影片字幕",
+  "Added YouTube, Coursera, edX and Panopto. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
+    "已新增 YouTube、Coursera、edX 和 Panopto。儲存後即可授予網站存取權限，瀏覽器只會詢問一次。觀看時請開啟字幕（CC）。",
+  "These video sites already have rules.": "這些影片網站已有規則。",
+  "Video sites are not among the suggested sites; add them when you want them. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of the site's page.":
+    "影片網站不在建議的網站中，需要時請自行新增。Harkback 只讀取播放器正在顯示的字幕，不會下載字幕檔；字幕上的底線也不屬於網站頁面。",
   "+ Suggested research sites": "+ 建議的研究網站",
   "Added {n} sites. Save to grant site access; the browser asks once.":
     "已新增 {n} 個網站。儲存後即可授予網站存取權限，瀏覽器只會詢問一次。",

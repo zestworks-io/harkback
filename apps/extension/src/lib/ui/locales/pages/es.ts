@@ -132,12 +132,12 @@ export const pages_es: Readonly<Record<string, string>> = {
   Sensitive: "Sensible",
   Disabled: "Desactivado",
   "+ Add site": "+ Añadir sitio",
-  "+ YouTube captions": "+ Subtítulos de YouTube",
-  "Added YouTube. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
-    "YouTube añadido. Guarda para conceder el acceso; el navegador pregunta una vez. Activa los subtítulos (CC) mientras ves el vídeo.",
-  "YouTube already has a rule.": "YouTube ya tiene una regla.",
-  "YouTube is not among the suggested sites; add it when you want it. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of YouTube's page.":
-    "YouTube no está entre los sitios sugeridos; añádelo cuando lo quieras. Harkback solo lee los subtítulos que muestra el reproductor, no descarga archivos de subtítulos, y los subrayados no forman parte de la página de YouTube.",
+  "+ Video captions": "+ Subtítulos de vídeo",
+  "Added YouTube, Coursera, edX and Panopto. Save to grant site access; the browser asks once. Turn on captions (CC) while you watch.":
+    "YouTube, Coursera, edX y Panopto añadidos. Guarda para conceder el acceso; el navegador pregunta una vez. Activa los subtítulos (CC) mientras ves el vídeo.",
+  "These video sites already have rules.": "Estos sitios de vídeo ya tienen reglas.",
+  "Video sites are not among the suggested sites; add them when you want them. Harkback reads only the captions the player is showing and does not download caption files, and the underlines are not part of the site's page.":
+    "Los sitios de vídeo no están entre los sitios sugeridos; añádelos cuando los quieras. Harkback solo lee los subtítulos que muestra el reproductor y no descarga archivos de subtítulos, y los subrayados no forman parte de la página del sitio.",
   "+ Suggested research sites": "+ Sitios de investigación sugeridos",
   "Added {n} sites. Save to grant site access; the browser asks once.":
     "Se añadieron {n} sitios. Guarda para conceder el acceso; el navegador pregunta una sola vez.",
