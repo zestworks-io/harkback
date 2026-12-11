@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1035 >>
+stream
+BT /F1 16 Tf 72 730 Td (Adapters at Scale) Tj ET
+BT /F1 13 Tf 72 690 Td (4 Results) Tj ET
+BT /F1 10 Tf 72 668 Td (Figure 1 compares the accuracy of the three methods. As Figure 1 shows, the adapter) Tj ET
+BT /F1 10 Tf 72 656 Td (closes most of the gap to full fine-tuning at a fraction of the cost.) Tj ET
+0 0 0 RG 1 w 140 400 m 140 600 l S 140 400 m 480 400 l S
+0.2 0.4 0.8 rg 170 400 60 90 re f 270 400 60 150 re f 370 400 60 170 re f 0 0 0 rg
+BT /F1 9 Tf 96 590 Td (100%) Tj ET
+BT /F1 9 Tf 104 495 Td (50%) Tj ET
+BT /F1 9 Tf 116 398 Td (0) Tj ET
+BT /F1 9 Tf 172 385 Td (Frozen) Tj ET
+BT /F1 9 Tf 272 385 Td (Adapter) Tj ET
+BT /F1 9 Tf 380 385 Td (Full) Tj ET
+BT /F1 9 Tf 186 495 Td (45%) Tj ET
+BT /F1 9 Tf 286 555 Td (75%) Tj ET
+BT /F1 9 Tf 386 575 Td (85%) Tj ET
+BT /F1 9 Tf 60 610 Td (Accuracy) Tj ET
+BT /F1 9 Tf 72 360 Td (Figure 1: Accuracy of frozen, adapter and fully fine-tuned models on the) Tj ET
+BT /F1 9 Tf 72 349 Td (held-out tasks.) Tj ET
+BT /F1 10 Tf 72 320 Td (The adapter trains one percent of the parameters.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Title (Adapters at Scale) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+0000001398 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 6 0 R >>
+startxref
+1446
+%%EOF

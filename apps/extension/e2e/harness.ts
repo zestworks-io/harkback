@@ -63,6 +63,8 @@ export const test = base.extend<{ stub: StubServer; context: BrowserContext; sw:
     await context.route("https://en.wikipedia.org/**", (route) => page("wikipedia/softmax.html")(route));
     // Formulas drawn by KaTeX and MathJax, on a site the test build may run on; routes added later take precedence.
     await context.route("https://blog.example.com/math/**", (route) => page("rendered-math.html")(route));
+    // A post with a chart drawn as an image, its caption below it, and a paragraph that refers to it.
+    await context.route("https://blog.example.com/figure/**", (route) => page("figure.html")(route));
     // A lecture page with a video and its WebVTT caption track, as Coursera, edX or Panopto serve them.
     await context.route("https://lectures.example.com/**", (route) => {
       const file = pathOf(route);

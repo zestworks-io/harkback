@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Adapters, measured</title>
+<style>body { font: 16px/1.5 Georgia, serif; max-width: 760px; margin: 32px auto; color: #222; } figure { margin: 24px 0; } figcaption { font-size: 14px; color: #555; }</style>
+</head><body><main><article>
+<h1>Adapters, measured</h1>
+<h2>Results</h2>
+<p id="before">We trained three versions of the same model on the held-out tasks. As Figure 1 shows, the adapter closes most of the gap to full fine-tuning while training a fraction of the weights.</p>
+<figure id="fig1">
+<img id="chart" width="560" height="320" alt="Bar chart" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='320' viewBox='0 0 560 320'%3E%3Crect width='560' height='320' fill='%23fff'/%3E%3Cpath d='M80 20 V260 H540' stroke='%23000' stroke-width='2' fill='none'/%3E%3Crect x='120' y='152' width='90' height='108' fill='%2399b4e8'/%3E%3Crect x='250' y='80' width='90' height='180' fill='%2399b4e8'/%3E%3Crect x='380' y='56' width='90' height='204' fill='%2399b4e8'/%3E%3Cg font-family='Arial, sans-serif' font-size='24' fill='%23000'%3E%3Ctext x='130' y='296'%3EFrozen%3C/text%3E%3Ctext x='252' y='296'%3EAdapter%3C/text%3E%3Ctext x='405' y='296'%3EFull%3C/text%3E%3Ctext x='136' y='140'%3E45%25%3C/text%3E%3Ctext x='266' y='68'%3E75%25%3C/text%3E%3Ctext x='396' y='44'%3E85%25%3C/text%3E%3Ctext x='8' y='40'%3E100%3C/text%3E%3Ctext x='30' y='262'%3E0%3C/text%3E%3C/g%3E%3C/svg%3E">
+<figcaption>Figure 1: Accuracy of frozen, adapter and fully fine-tuned models on the held-out tasks.</figcaption>
+</figure>
+<p id="after">The adapter trains one percent of the parameters. Figure 2, not shown here, is about memory.</p>
+</article></main></body></html>

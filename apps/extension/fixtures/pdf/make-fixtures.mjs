@@ -173,6 +173,37 @@ const nohtml = pdf(
   "A Paper Without an HTML Version",
 );
 
+/** A paper with a bar chart drawn as vector paths, its labels as text, and a caption below it. */
+const figure = pdf(
+  [
+    [
+      text(72, 730, 16, "Adapters at Scale"),
+      text(72, 690, 13, "4 Results"),
+      lines(72, 668, 10, 12, [
+        "Figure 1 compares the accuracy of the three methods. As Figure 1 shows, the adapter",
+        "closes most of the gap to full fine-tuning at a fraction of the cost.",
+      ]),
+      // Axes, then three bars.
+      "0 0 0 RG 1 w 140 400 m 140 600 l S 140 400 m 480 400 l S",
+      "0.2 0.4 0.8 rg 170 400 60 90 re f 270 400 60 150 re f 370 400 60 170 re f 0 0 0 rg",
+      text(96, 590, 9, "100%"),
+      text(104, 495, 9, "50%"),
+      text(116, 398, 9, "0"),
+      text(172, 385, 9, "Frozen"),
+      text(272, 385, 9, "Adapter"),
+      text(380, 385, 9, "Full"),
+      text(186, 495, 9, "45%"),
+      text(286, 555, 9, "75%"),
+      text(386, 575, 9, "85%"),
+      text(60, 610, 9, "Accuracy"),
+      lines(72, 360, 9, 11, ["Figure 1: Accuracy of frozen, adapter and fully fine-tuned models on the", "held-out tasks."]),
+      lines(72, 320, 10, 12, ["The adapter trains one percent of the parameters."]),
+    ].join("\n"),
+  ],
+  "Adapters at Scale",
+);
+
+writeFileSync(path.join(here, "figure.pdf"), figure);
 writeFileSync(path.join(here, "paper.pdf"), paper);
 writeFileSync(path.join(here, "attention.pdf"), attention);
 writeFileSync(path.join(here, "nohtml.pdf"), nohtml);
