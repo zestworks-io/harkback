@@ -37,6 +37,7 @@ CONFIDENTIALITÉ
 • Les fenêtres privées expliquent mais n'enregistrent rien.
 • Sur YouTube, Harkback ne lit que les sous-titres affichés par le lecteur, et seulement après que vous avez ajouté le site.
 • Le fichier pour les communs de données ne contient ni citations, ni explications, ni adresses, ni heures exactes, et n'inclut jamais de source sensible. Rien n'est envoyé en ligne : c'est vous qui décidez de le soumettre ou non.
+• « Expliquer une figure » lit l'image de la figure sur votre ordinateur : seuls son texte, sa légende et les phrases qui y renvoient sont envoyés à votre modèle, jamais l'image, et rien n'est enregistré.
 • Harkback ne télécharge lui-même que des données de langue OCR facultatives, une seule fois, vérifiées par somme de contrôle. Si vous choisissez le modèle intégré de Chrome, c'est Chrome qui le télécharge quand vous cliquez sur Télécharger.
 • Ni analyse, ni publicité, ni suivi. Open source sous licence Apache-2.0.
 • Les clés d'API sont stockées sans chiffrement dans le stockage de l'extension ; utilisez une clé avec plafond de dépenses.

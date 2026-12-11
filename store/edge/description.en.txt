@@ -22,6 +22,7 @@ PRIVACY
 • Only what you trigger is sent to the model you configured: for an explanation, the selected text, its paragraph, the section and the page title; for a page preview, the page text; for "Check my answer", the term and your answer.
 • Mark a source as sensitive and its content is sent only to a local model, never to a remote one. A page that looks private (a private GitHub repository, an unpublished Notion or Google Docs page) is not sent to any model until you choose Local only or Send anyway.
 • Private windows explain but record nothing.
+• Explain a figure reads the figure's picture on your computer: only its text, its caption and the sentences that refer to it are sent to your model, and nothing about it is recorded.
 • On YouTube, Harkback reads only the captions the player is showing, and only after you add the site.
 • The data commons file has no quotes, explanations, addresses or exact times, and never includes a sensitive source. Nothing is uploaded: you decide whether to submit it anywhere.
 • Harkback itself downloads only optional OCR language data, once, checked against a checksum. If you choose a browser's built-in model, the browser downloads that model when you click Download.

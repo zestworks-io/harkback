@@ -37,6 +37,7 @@ DATENSCHUTZ
 • Private Fenster erklären, speichern aber nichts.
 • Auf YouTube liest Harkback nur die Untertitel, die der Player gerade anzeigt, und erst, nachdem du die Website hinzugefügt hast.
 • Die Datei für die Datenallmende enthält keine Zitate, Erklärungen, Adressen oder genauen Zeiten und nie eine sensible Quelle. Es wird nichts hochgeladen: Du entscheidest, ob du sie irgendwo einreichst.
+• „Abbildung erklären“ liest das Bild einer Abbildung auf deinem Computer: Nur ihr Text, ihre Bildunterschrift und die Sätze, die sich auf sie beziehen, gehen an dein Modell; das Bild selbst nie, und nichts davon wird aufgezeichnet.
 • Harkback selbst lädt nur optionale OCR-Sprachdaten herunter, einmalig und per Prüfsumme geprüft. Wenn du das in Chrome eingebaute Modell wählst, lädt Chrome es herunter, sobald du auf Herunterladen klickst.
 • Keine Analyse, keine Werbung, kein Tracking. Open Source unter Apache-2.0.
 • API-Schlüssel werden unverschlüsselt im Speicher der Erweiterung abgelegt; nutze einen Schlüssel mit Ausgabenlimit.

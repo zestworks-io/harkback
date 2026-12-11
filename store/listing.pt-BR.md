@@ -37,6 +37,7 @@ PRIVACIDADE
 • Janelas privadas explicam, mas não registram nada.
 • No YouTube, o Harkback lê apenas as legendas que o player está mostrando, e só depois que você adiciona o site.
 • O arquivo para o acervo comum de dados não tem citações, explicações, endereços nem horários exatos, e nunca inclui uma fonte sensível. Nada é enviado: você decide se vai submetê-lo a algum lugar.
+• "Explicar uma figura" lê a imagem da figura no seu computador: só o texto dela, a legenda e as frases que a mencionam vão para o seu modelo, nunca a imagem, e nada é registrado.
 • O próprio Harkback baixa apenas dados opcionais de idioma para OCR, uma única vez e conferidos por uma soma de verificação. Se você escolher o modelo integrado do Chrome, é o Chrome que o baixa quando você clica em Baixar.
 • Sem análise de uso, sem anúncios, sem rastreamento. Código aberto sob a licença Apache-2.0.
 • As chaves de API ficam sem criptografia no armazenamento da extensão; use uma chave com limite de gastos.

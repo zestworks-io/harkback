@@ -2,6 +2,12 @@
 
 All notable changes to Harkback. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Explain a figure.** Right-click a page and choose _Harkback: Explain a figure_, press `Alt+Shift+F`, or click _Explain a figure_ in the PDF reader's bar or in the page preview, then drag a box over a chart, a diagram or a table. Harkback reads the text in the box on your computer, finds the figure's caption and up to three sentences of the page that refer to it, and the card shows the figure, its caption, what it shows and how to read it, and the text that was read. In the PDF reader the PDF's own text is used, and OCR only when there is too little of it. Only that text is sent to your model, never the picture. Nothing about a figure is recorded, follow-up questions included. When the box has no text and no caption, nothing is sent and the card says so. Esc cancels the box.
+
 ## 1.0.13 - 2026-12-11
 
 ### Added
