@@ -1,7 +1,16 @@
 import { MATCH_RULES } from "../constants";
 import { foldArabic, foldHan, isArabicMark } from "./fold";
 import { inflectedForms } from "./inflect";
-import { foldAccents, normalizeName, stripDeterminers, type Script } from "./normalize";
+import {
+  codePattern,
+  foldAccents,
+  identityKey,
+  isCodeName,
+  looksLikeCode,
+  normalizeName,
+  stripDeterminers,
+  type Script,
+} from "./normalize";
 import type { State } from "../events/state";
 import { allowedEdits, boundedDistance, caselessOk, hasNoCase, joinSpelledLetters, soundex } from "./speech";
 
@@ -121,6 +130,11 @@ export interface MatcherEntry {
   key: string;
   script: Script;
   caseKey: string | null;
+  /**
+   * A name in code ("Promise", "no_grad"), matched only as written: same case, same separators, no plural, and not as part of a
+   * longer identifier. Never heard in captions.
+   */
+  exact?: boolean;
 }
 
 export interface Hit {
@@ -146,6 +160,12 @@ interface Entry extends MatcherEntry {
 const after = (raw: string, index: number): number => index + (raw.codePointAt(index)! > 0xffff ? 2 : 1);
 
 const isLatinWordChar = (c: string | undefined) => c !== undefined && /[\p{Script=Latin}\p{N}]/u.test(c);
+/**
+ * A character that would make a name in code part of a longer identifier. Han, kana and Hangul are not: Chinese and Japanese
+ * write a name in code right next to the sentence ("调用Promise.all方法").
+ */
+const isIdentifierChar = (c: string | undefined) =>
+  c !== undefined && /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}_$]/u.test(c);
 
 export class Matcher {
   private readonly nodes: TrieNode[] = [{ next: new Map(), fail: 0, out: [] }];
@@ -171,7 +191,7 @@ export class Matcher {
     if (e.script === "arabic" && prepared.startsWith("ال") && prepared.length > 4) this.add({ ...e, prepared: `ل${prepared.slice(2)}` });
     // Another form of a long name (a German plural, a Portuguese "-ões") underlines as the name does. Short names that are
     // matched by case have none.
-    if (e.script === "latin" && !e.caseKey) for (const form of inflectedForms(prepared)) this.add({ ...e, prepared: form });
+    if (e.script === "latin" && !e.caseKey && !e.exact) for (const form of inflectedForms(prepared)) this.add({ ...e, prepared: form });
   }
 
   private add(e: Entry): void {
@@ -237,6 +257,11 @@ export class Matcher {
       for (const index of this.nodes[s]!.out) {
         const e = this.entries[index]!;
         const startP = i - e.prepared.length + 1;
+        if (e.exact) {
+          const span = codeSpan(e.pattern, raw, map[startP]!, after(raw, map[i]!));
+          if (span) hits.push({ key: e.key, ...span, text: raw.slice(span.start, span.end) });
+          continue;
+        }
         const endP = this.accept(e, text, startP, i, raw, map, caseless);
         if (endP < 0) continue;
         const start = map[startP]!;
@@ -259,7 +284,7 @@ export class Matcher {
     const seen = new Set<string>();
     for (const e of this.entries) {
       // The first entry of a name is the name as written; its other forms add nothing a few edits do not.
-      if (e.script !== "latin" || seen.has(e.key)) continue;
+      if (e.script !== "latin" || e.exact || seen.has(e.key)) continue;
       seen.add(e.key);
       const compact = e.prepared.replace(/ /g, "");
       const count = e.prepared.split(" ").length;
@@ -315,6 +340,18 @@ export class Matcher {
   }
 }
 
+/**
+ * Where a name in code is written exactly as `pattern`, around the span raw[start, end) the trie found, or null. Underscores at
+ * either end of the name ("__init__") are separators to the trie, so the span is widened over them first.
+ */
+function codeSpan(pattern: string, raw: string, start: number, end: number): { start: number; end: number } | null {
+  const from = start - /^_*/.exec(pattern)![0].length;
+  const to = end + /_*$/.exec(pattern)![0].length;
+  if (from < 0 || raw.slice(from, to) !== pattern) return null;
+  if (isIdentifierChar(raw[from - 1]) || isIdentifierChar(raw[to])) return null;
+  return { start: from, end: to };
+}
+
 /** Whether every line that raw[start, end) touches has no case. */
 type Caseless = ((start: number, end: number) => boolean) & {
   /** Whether some line with letters has no case. */
@@ -365,8 +402,31 @@ function dropContained(hits: Hit[]): Hit[] {
   return out;
 }
 
+/** Names the reader selected in code, by identity key, as they were written there, oldest first. */
+function namesSelectedInCode(state: State): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const enc of state.encounters.values()) {
+    if (!enc.flags.includes("selected_in_code") || !isCodeName(enc.selection)) continue;
+    const name = codePattern(enc.selection);
+    const key = identityKey(name);
+    if (key) out.set(key, [...(out.get(key) ?? []), name]);
+  }
+  return out;
+}
+
+/** A name with case, separators and path marks taken out: "no_grad", "no grad" and "NoGrad" are one spelling. */
+const spelling = (name: string) => name.toLowerCase().replace(/[\s\-_.$#:>()]/g, "");
+
 export function matcherEntriesFromState(state: State): MatcherEntry[] {
+  const inCode = namesSelectedInCode(state);
   return [...state.aliases.values()].map((a) => {
+    // The name as selected in code, if it is a spelling of this alias and not another form of it ("promises" in code for
+    // "Promise"): the alias as written if it was selected so, else the latest spelling selected.
+    const display = stripDeterminers(a.display) || a.display;
+    const spellings = (inCode.get(a.key) ?? []).filter((n) => spelling(n) === spelling(display));
+    const selected = spellings.includes(codePattern(display)) ? codePattern(display) : spellings.at(-1);
+    const written = selected ?? (looksLikeCode(a.display) ? codePattern(a.display) : null);
+    if (written !== null && a.script === "latin") return { pattern: written, key: a.key, script: a.script, caseKey: null, exact: true };
     const pattern = stripDeterminers(a.display) || a.display;
     return { pattern, key: a.key, script: a.script, caseKey: normalizeName(pattern).caseKey };
   });

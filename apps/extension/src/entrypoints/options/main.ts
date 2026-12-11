@@ -7,6 +7,7 @@ import { backupNow, request, requestOrigins } from "../../lib/pages/request";
 import { validateSettings, withDefaults, type Settings, type SiteRule } from "../../lib/storage/settings";
 import { applyTheme } from "../../lib/ui/theme";
 import {
+  addReferenceSites,
   addRegionalSites,
   addSuggestedSites,
   addVideoSites,
@@ -46,6 +47,8 @@ function trimmed(s: Settings): Settings {
 
 type TabId = "general" | "models" | "sites" | "pdf" | "data";
 const TAB_IDS: readonly TabId[] = ["general", "models", "sites", "pdf", "data"];
+/** How long "Saved." stays before it goes away. */
+const STATUS_FADE_MS = 4000;
 
 async function main(): Promise<void> {
   let activeTab: TabId = TAB_IDS.find((t) => t === location.hash.slice(1)) ?? "models";
@@ -57,6 +60,13 @@ async function main(): Promise<void> {
   const root = document.getElementById("app")!;
   const status = h("div", { className: "result", "data-hb": "status" });
   const L = (zh: string, en: string, vars?: Record<string, string | number>) => pick(draft.language, zh, en, vars);
+  let statusTimer: ReturnType<typeof setTimeout> | undefined;
+  /** A plain confirmation goes away after a moment; a warning stays until the next one. */
+  const showStatus = (text: string, fades = false): void => {
+    clearTimeout(statusTimer);
+    status.textContent = text;
+    if (fades) statusTimer = setTimeout(() => (status.textContent = ""), STATUS_FADE_MS);
+  };
 
   async function save(): Promise<void> {
     const stored = await loadStored();
@@ -69,7 +79,7 @@ async function main(): Promise<void> {
     });
     const errors = validateSettings(next);
     if (errors.length > 0) {
-      status.textContent = `${L("请检查：", "Please check: ")}${errors.join(", ")}`;
+      showStatus(`${L("请检查：", "Please check: ")}${errors.join(", ")}`);
       return;
     }
     const origins = [
@@ -85,14 +95,18 @@ async function main(): Promise<void> {
     baseSites = structuredClone(next.sites);
     await browser.storage.local.set({ settings: next });
     await request({ type: "settings-changed" });
+    // What a suggestion button said ("Added YouTube…, Save to grant site access") is done with once saved.
+    suggestMessage = "";
     // The rows still hold the objects from before the save; drawing them again keeps the next edit from being lost.
     render();
-    status.textContent = granted
-      ? L("已保存。", "Saved.")
-      : L(
+    if (granted) showStatus(L("已保存。", "Saved."), true);
+    else
+      showStatus(
+        L(
           "已保存，但网站访问权限未授予，自动扫描暂不生效。",
           "Saved, but site access was not granted, so automatic scanning will not run.",
-        );
+        ),
+      );
   }
 
   const ocrHost = h("div", { "data-hb": "ocr-host" });
@@ -209,11 +223,29 @@ async function main(): Promise<void> {
       render();
     });
 
+    const suggestReference = h(
+      "button",
+      { type: "button", className: "add", "data-hb": "suggest-reference" },
+      L("+ 文档、维基百科和论坛", "+ Docs, Wikipedia and forums"),
+    );
+    suggestReference.addEventListener("click", () => {
+      const added = addReferenceSites(draft.sites);
+      suggestMessage =
+        added > 0
+          ? L(
+              "已添加 {n} 个网站。点击保存后，浏览器会一次性询问网站访问权限。",
+              "Added {n} sites. Save to grant site access; the browser asks once.",
+              { n: added },
+            )
+          : L("这些网站都已有规则。", "These sites already have rules.");
+      render();
+    });
+
     const saveButton = h("button", { type: "button", className: "primary", "data-hb": "save" }, L("保存", "Save changes"));
     saveButton.addEventListener("click", () => void save());
     const backupButton = h("button", { type: "button", className: "small", "data-hb": "backup-now" }, L("立即备份", "Back up now"));
     backupButton.addEventListener("click", async () => {
-      status.textContent = await backupNow(draft.language);
+      showStatus(await backupNow(draft.language));
     });
 
     const tabs: { id: TabId; label: string }[] = [
@@ -466,16 +498,16 @@ async function main(): Promise<void> {
                 "p",
                 { className: "note", "data-hb": "site-states-hint" },
                 L(
-                  "三个开关各有三种状态：横线＝不设置（沿用范围更大的规则，没有则为关）；勾选＝开；空＝明确关闭。多条规则匹配同一页面时，每个开关取明确设置了它的、最具体的那条规则。",
-                  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.",
+                  "三个开关各有三种状态，点击依次切换：空框＝不设置（沿用范围更大的规则，没有则为关）；勾选＝开；叉＝明确关闭。只有勾选才是开。多条规则匹配同一页面时，每个开关取明确设置了它的、最具体的那条规则。",
+                  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.",
                 ),
               ),
               h(
                 "p",
                 { className: "note", "data-hb": "site-states-example" },
                 L(
-                  "例：规则「example.com」勾选「敏感」，规则「https://example.com/public」把「敏感」清空——整个网站敏感，只有 /public 下的页面例外。若 /public 那条规则保持横线，它就沿用整站的「敏感」。",
-                  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.",
+                  "例：规则「example.com」勾选「敏感」，规则「https://example.com/public」的「敏感」设为叉——整个网站敏感，只有 /public 下的页面例外。若 /public 那条规则的「敏感」保持空框，它就沿用整站的「敏感」。",
+                  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.",
                 ),
               ),
               ...siteRows,
@@ -483,6 +515,7 @@ async function main(): Promise<void> {
               addSite,
               suggestSites,
               suggestRegional,
+              suggestReference,
               addYouTube,
               suggestNote,
               h(
@@ -499,6 +532,14 @@ async function main(): Promise<void> {
                 L(
                   "各地区的研究网站：中国知网（CNKI）、J-STAGE、CiNii、KCI、SciELO、Redalyc 和 HAL，同样自动扫描。",
                   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.",
+                ),
+              ),
+              h(
+                "p",
+                { className: "note" },
+                L(
+                  "文档、维基百科和论坛：MDN、Python 和 PyTorch 文档、Read the Docs、维基百科、Stack Overflow 与 Stack Exchange、Hacker News，以及几个 Discourse 论坛，同样自动扫描。在文档的代码里选中查过的名称（如 Promise、no_grad）只按原样划线，不会匹配到大小写或写法不同的普通词。",
+                  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.",
                 ),
               ),
               h(

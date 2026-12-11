@@ -243,6 +243,21 @@ describe("ExplainCard: stop and other models", () => {
     expect(q("retry")).not.toBeNull();
   });
 
+  it("leaves the model that failed out, and numbers two models with the same label", () => {
+    const { card } = setup([
+      { id: "a", label: "Chrome built-in (Gemini Nano)" },
+      { id: "b", label: "Chrome built-in (Gemini Nano)" },
+      { id: "c", label: "Cloud" },
+    ]);
+    card.error("http", undefined, "c");
+    const labels = () => [...card.el.querySelectorAll<HTMLElement>('[data-hb="retry-model"]')].map((b) => b.dataset.model);
+    expect(labels()).toEqual(["a", "b"]);
+    const texts = [...card.el.querySelectorAll<HTMLElement>('[data-hb="retry-model"]')].map((b) => b.textContent);
+    expect(texts).toEqual(["改用 Chrome built-in (Gemini Nano) (1)", "改用 Chrome built-in (Gemini Nano) (2)"]);
+    card.error("http", undefined, "a");
+    expect(labels()).toEqual(["b", "c"]);
+  });
+
   it("does not offer other models for errors they cannot fix, or when there is only one", () => {
     const many = setup([
       { id: "a", label: "Local" },

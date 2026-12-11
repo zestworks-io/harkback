@@ -148,3 +148,24 @@ describe("card translations", () => {
     expect(parse(42, "zh")).toEqual([]);
   });
 });
+
+describe("tags of the prompt written back by the model", () => {
+  it("drops <selected> around the term and keeps the term", () => {
+    const tagged = parseModelOutput("<explanation>A <selected>Promise</selected> is an object.</explanation>", labels);
+    expect(tagged.explanation).toBe("A Promise is an object.");
+    const loose = parseModelOutput("A <selected>Promise</selected> is an object. <page_content>", labels);
+    expect(loose.explanation).toBe("A Promise is an object.");
+  });
+
+  it("drops them while the reply is still being written", () => {
+    expect(streamingExplanation("<explanation>A <selected>Promise</selected> is")).toBe("A Promise is");
+    expect(streamingExplanation("A <selected>Promise</selected> is")).toBe("A Promise is");
+    // A tag still being written, with an underscore in its name, is not shown either.
+    expect(streamingExplanation("<explanation>see <page_con")).toBe("see");
+    expect(streamingExplanation("see <earlier_cont")).toBe("see");
+  });
+
+  it("keeps tags the prompt does not use, which may be part of the explanation", () => {
+    expect(parseModelOutput("<explanation>Use <div> for a block.</explanation>", labels).explanation).toBe("Use <div> for a block.");
+  });
+});

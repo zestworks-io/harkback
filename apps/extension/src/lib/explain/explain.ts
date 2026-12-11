@@ -49,6 +49,8 @@ export interface ExplainRequestMsg {
   choice?: Choice;
   /** Set when the selection is a formula or a symbol of one: explained as such, and never recorded. */
   formula?: FormulaRequestMsg;
+  /** Set when the selection was made inside code (inline code or a code sample): the term is recorded as a name in code. */
+  inCode?: boolean;
 }
 
 export interface PageContext {
@@ -215,6 +217,7 @@ export function buildExplainRecord(
     model: rc.model.model,
     conceptId,
     language: outcome.language,
+    ...(req.inCode ? { inCode: true } : {}),
   });
   const created = events.find((e) => e.type === "encounter.created");
   if (created?.type !== "encounter.created" || !created.payload) throw new Error("record without encounter");

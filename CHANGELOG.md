@@ -2,6 +2,24 @@
 
 All notable changes to Harkback. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Docs, Wikipedia and forums in one click.** A new _+ Docs, Wikipedia and forums_ button on the Sites tab adds MDN, the Python and PyTorch documentation, Read the Docs, Wikipedia, Stack Overflow and the Stack Exchange sites, Hacker News and a few public Discourse forums, scanned automatically once you save and grant access.
+- **Names in code are matched as written.** A term you look up by selecting it inside code, inline or in a code sample, is recorded as a name in code and underlined only where it is written the same way: `Promise` no longer underlines the verb "promise", and `no_grad` no longer underlines "no grad" or "no-grad", while both still underline in `Promise.all` and `torch.no_grad`. Names that only code writes, with an underscore, as a `::` path or a dotted path of three names (`torch.nn.functional`), with call parentheses or in lower camel case, are matched this way even when looked up in prose; product names such as `Node.js` are not. Comments in code samples count as prose. Names in code are not matched by their plural or other forms, nor inside a longer identifier, nor loosely in automatic captions.
+
+### Changed
+
+- **Site switches show only "on" as ticked.** Each switch of a site rule on the Sites tab (_Auto-scan_, _Sensitive_, _Disabled_) is now an empty box when not set, a filled box with a tick when on, and a box with a cross when off for sure. Before, "not set" was drawn as a dash that was easy to read as ticked. A click still goes not set, on, off and back, and pointing at a switch says which state it is in. Screen readers announce a switch that is not set as partly checked (mixed), so it is told apart from one that is off.
+
+### Fixed
+
+- **"Saved." goes away.** After _Save changes_, the "Saved." message now disappears after a few seconds, and the note left by a suggestion button such as _+ Video captions_ is cleared once you save. Warnings stay until the next action.
+- **No duplicate "Try with" buttons.** When a model fails, the card no longer offers that same model again among the other models to try, and two models with the same name are told apart by number.
+- **Formulas on Wikipedia are explained again.** Wikipedia now draws its formulas with MathJax, and _Explain_ on one of them explained a nearby word instead. A formula on Wikipedia is read again from the LaTeX the page keeps beside its drawing. When a display formula is selected together with the one word before or after it, as happens when dragging across a drawing that cannot itself be selected, the selection is explained as the formula, and the word is no longer recorded as a term. A word selected with inline math is still prose.
+- **No prompt tags in explanations.** A small model, such as Chrome's built-in model, sometimes wrote the prompt's markup back around the term (`<selected>Promise</selected>`). Those tags are now removed, both while the explanation is written and once it is done.
+
 ## 1.0.12 - 2026-12-03
 
 ### Added

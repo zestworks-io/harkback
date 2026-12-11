@@ -161,10 +161,10 @@ export const pages_fr: Readonly<Record<string, string>> = {
   Sites: "Sites",
   "Pages on notion.so and docs.google.com ask before anything is sent, unless the page is published or a rule above says otherwise. A GitHub page asks only when it looks private.":
     "Sur notion.so et docs.google.com, une question est posée avant tout envoi, sauf si la page est publiée ou si une règle ci-dessus en décide autrement. Sur GitHub, elle n’est posée que lorsque la page semble privée.",
-  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.":
-    "Chaque interrupteur a trois états : tiret = non défini (suit une règle plus large, sinon désactivé), coché = activé, vide = désactivé explicitement. Quand plusieurs règles correspondent à une page, chaque interrupteur prend la valeur de la règle la plus spécifique qui le définit.",
-  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.":
-    "Exemple : une règle pour example.com avec « Sensible » coché et une règle pour https://example.com/public avec « Sensible » vide. Tout le site est sensible, sauf les pages sous /public. Si la seconde règle reste sur le tiret, elle suit le site et /public est aussi sensible.",
+  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.":
+    "Chaque interrupteur a trois états, dans l’ordre où un clic les parcourt : vide = non défini (suit une règle plus large, sinon désactivé), coché = activé, croix = désactivé explicitement. Seule la coche signifie activé. Quand plusieurs règles correspondent à une page, chaque interrupteur prend la valeur de la règle la plus spécifique qui le définit.",
+  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.":
+    "Exemple : une règle pour example.com avec « Sensible » coché et une règle pour https://example.com/public avec « Sensible » en croix. Tout le site est sensible, sauf les pages sous /public. Si la case de la seconde règle reste vide, elle suit le site et /public est aussi sensible.",
   "Only arxiv.org is scanned automatically. Allow other sites here, or mark them sensitive.":
     "Seul arxiv.org est analysé automatiquement. Autorisez ici d’autres sites, ou marquez-les comme sensibles.",
   '"Sensitive" is for sites whose content must not leave this computer (confidential papers, internal documents). On them, the selected text, its paragraph, the section and the page title are sent only to a local model such as Ollama, never to a remote service. With no local model available, the explanation fails instead of falling back to a remote one. Records are still kept in this browser. Add a local model above and tick "Sensitive provider" first.':
@@ -258,7 +258,10 @@ export const pages_fr: Readonly<Record<string, string>> = {
     "Un fichier Markdown par concept avec des [[liens]], écrit dans {folder}/ du dossier choisi. Une nouvelle exportation met les notes à jour et conserve ce que vous avez écrit sous la ligne repère.",
   "Draw your concepts and their relations as a map.": "Affiche vos concepts et leurs relations sous forme de carte.",
   Graph: "Graphe",
-  "Dash: inherit; ticked: on; empty: off": "Tiret : hérité ; coché : activé ; vide : désactivé",
+  "Not set: follows a broader rule, or off when none sets it. Click to turn on.":
+    "Non défini : suit une règle plus large, sinon désactivé. Cliquez pour activer.",
+  "On. Click to turn off for sure.": "Activé. Cliquez pour désactiver explicitement.",
+  "Off for sure. Click to leave it not set.": "Désactivé explicitement. Cliquez pour revenir à non défini.",
   "Leave sensitive sources out of backups and exports": "Exclure les sources sensibles des sauvegardes et des exportations",
   'Plain http is only allowed for this computer (127.0.0.1 / localhost) and for servers on your own network (192.168.x.x, 10.x.x.x, name.local, Tailscale); every other address must use https. A server on your own network still counts as remote. A local model (127.0.0.1 / localhost) ticked "Sensitive provider" is the one used for sensitive sources; they never use any other model.':
     "Le http simple n’est autorisé que pour cet ordinateur (127.0.0.1 / localhost) et pour les serveurs de votre propre réseau (192.168.x.x, 10.x.x.x, name.local, Tailscale) ; toute autre adresse doit utiliser https. Un serveur de votre propre réseau compte quand même comme distant. Le modèle local (127.0.0.1 / localhost) coché « Service pour sources sensibles » est celui utilisé pour les sources sensibles ; elles n’utilisent jamais un autre modèle.",
@@ -390,6 +393,9 @@ export const pages_fr: Readonly<Record<string, string>> = {
   "+ Regional research sites": "+ Sites de recherche régionaux",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "Sites de recherche régionaux : CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc et HAL, eux aussi analysés automatiquement.",
+  "+ Docs, Wikipedia and forums": "+ Documentation, Wikipédia et forums",
+  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.":
+    "Documentation, Wikipédia et forums : MDN, la documentation de Python et de PyTorch, Read the Docs, Wikipédia, Stack Overflow et Stack Exchange, Hacker News et quelques forums Discourse, également analysés automatiquement. Un nom que vous avez consulté en le sélectionnant dans du code (Promise, no_grad) n’est souligné que là où il est écrit de la même façon, pas comme un mot ordinaire avec d’autres majuscules ou espacements.",
   "Such a backup does not remember which sources were sensitive either: mark them again after restoring. Site rules are not in backups.":
     "Une telle sauvegarde ne retient pas non plus quelles sources étaient sensibles : marquez-les à nouveau après la restauration. Les règles de sites ne sont pas dans les sauvegardes.",
   "Confirm this relation": "Confirmer cette relation",

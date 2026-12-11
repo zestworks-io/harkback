@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contextForRange, extractPage } from "../../src/lib/source/extract";
-import { definitionsFor, formulaSelection, mathHost, texOfMathml } from "../../src/lib/source/formula";
+import { definitionsFor, formulaSelection, isFormula, mathHost, texOfMathml } from "../../src/lib/source/formula";
 
 const parsed = new DOMParser().parseFromString(readFileSync("apps/extension/fixtures/rendered-math.html", "utf8"), "text/html");
 document.documentElement.remove();
@@ -143,6 +143,93 @@ describe("MathJax 2 and Wikipedia", () => {
 
   it("reads Wikipedia's TeX without the display style it wraps it in", () => {
     expect(mathHost($("#wiki .mwe-math-element"))?.tex).toBe("\\nabla \\cdot \\mathbf {E}");
+  });
+});
+
+describe("Wikipedia drawn by MathJax", () => {
+  // Wikipedia's reading view: a <math> for screen readers, its LaTeX in data-mw, then MathJax's SVG drawing, whose groups
+  // carry the <math>'s classes.
+  const SOFTMAX = "\\sigma(\\mathbf{z})_i = \\frac{e^{z_i}}{\\sum_{j=1}^K e^{z_j}}";
+  const copy = (id: string, display: boolean) =>
+    `<span class="mwe-math-mathml-a11y" style="clip: rect(1px, 1px, 1px, 1px); position: absolute;"><math id="${id}-math" class="mwe-math-element mwe-math-element-${display ? "block" : "inline"} mathjax_ignore"${display ? ' display="block"' : ""}><mi>σ</mi><mo>(</mo><mi>z</mi><msub><mo>)</mo><mi>i</mi></msub><mo>=</mo><mi>e</mi></math></span>`;
+  const drawing = (display: boolean) =>
+    `<mjx-container class="MathJax" jax="SVG"${display ? ' display="true"' : ""}><svg><g class="mwe-math-element"><g><use></use></g></g></svg></mjx-container>`;
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<p id="wmj">with ${copy("wmj", true)}${drawing(true)}.</p>
+     <p id="wmj-prose">the softmax of the input vector ${copy("wmj-inline", false)}${drawing(false)} sums to one</p>`,
+  );
+  for (const id of ["wmj-math", "wmj-inline-math"])
+    $(`#${id}`).setAttribute("data-mw", JSON.stringify({ name: "math", attrs: {}, body: { extsrc: `{\\displaystyle ${SOFTMAX}}` } }));
+  const container = $("#wmj mjx-container");
+
+  it("reads the LaTeX from the screen-reader copy before the drawing", () => {
+    const host = mathHost(container);
+    expect(host?.tex).toBe(SOFTMAX);
+    expect(host?.display).toBe(true);
+    expect(host?.mathml).toBe($("#wmj-math"));
+  });
+
+  it("reads the drawing as the formula, and the copy and the drawing's groups as no formula of their own", () => {
+    expect(isFormula(container)).toBe(true);
+    expect(isFormula($("#wmj-math"))).toBe(false);
+    expect(isFormula(container.querySelector("g")!)).toBe(false);
+  });
+
+  it("takes the drawing selected alone, or with the one word before it, as the formula", () => {
+    const alone = document.createRange();
+    alone.selectNode(container);
+    expect(formulaSelection(alone)).toMatchObject({ tex: SOFTMAX, element: container });
+    const withWord = document.createRange();
+    withWord.setStart($("#wmj").firstChild!, 0);
+    withWord.setEnd($("#wmj").lastChild!, 1);
+    expect(formulaSelection(withWord)).toMatchObject({ tex: SOFTMAX, element: container });
+  });
+
+  it("leaves a sentence with a small formula in it as prose", () => {
+    const r = document.createRange();
+    r.selectNodeContents($("#wmj-prose"));
+    expect(formulaSelection(r)).toBeNull();
+  });
+
+  it('leaves one word with inline math as prose on other pages too: KaTeX\'s "Let d_k" and LaTeXML\'s "where x"', () => {
+    const k = $("#k-let");
+    const r = document.createRange();
+    r.setStart(k.firstChild!, 0);
+    r.setEndAfter(k.querySelector(".katex")!);
+    expect(formulaSelection(r)).toBeNull();
+    const host = document.createElement("p");
+    host.innerHTML = 'where <math alttext="x"><mi>x</mi></math> is the input';
+    document.body.append(host);
+    const w = document.createRange();
+    w.setStart(host.firstChild!, 0);
+    w.setEndAfter(host.querySelector("math")!);
+    expect(formulaSelection(w)).toBeNull();
+    // A display equation with the word before it is the equation.
+    const eq = document.createElement("p");
+    eq.innerHTML = 'where <math alttext="x=1" display="block"><mi>x</mi><mo>=</mo><mn>1</mn></math>';
+    document.body.append(eq);
+    const d = document.createRange();
+    d.setStart(eq.firstChild!, 0);
+    d.setEndAfter(eq.querySelector("math")!);
+    expect(formulaSelection(d)).toMatchObject({ tex: "x=1" });
+    host.remove();
+    eq.remove();
+  });
+
+  it("leaves one word with inline math as prose", () => {
+    const p = $("#wmj-prose");
+    const before = p.firstChild as Text;
+    const r = document.createRange();
+    r.setStart(before, before.data.indexOf("vector"));
+    r.setEndAfter(p.querySelector("mjx-container")!);
+    expect(formulaSelection(r)).toBeNull();
+  });
+
+  it("reads the page with the formula's LaTeX once, not the copy's letters", () => {
+    const page = extractPage(document, "https://en.wikipedia.org/wiki/Softmax_function");
+    expect(page.text.split(SOFTMAX).length - 1).toBe(2);
+    expect(page.text).not.toContain("σ(zi)");
   });
 });
 

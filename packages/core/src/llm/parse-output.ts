@@ -135,6 +135,13 @@ function untaggedReply(raw: string): { explanation: string; card: string | null 
   return { explanation: text.replace(/<\/?(?:explanation|evidence|card)>/gi, "").trim(), card };
 }
 
+/**
+ * Tags of the prompt that mark what the reader selected and where it came from. A small model sometimes writes them back around the
+ * term ("A <selected>Promise</selected> is"); the term stays, the tags go.
+ */
+const ECHOED_TAGS = /<\/?(?:selected|page_content|earlier_content)>/gi;
+const unechoed = (text: string): string => text.replace(ECHOED_TAGS, "");
+
 /** `language` is the explain language; a card's translations are kept only when they are written in it. */
 export function parseModelOutput(raw: string, labels: ReadonlyMap<string, string>, language = "en"): ParsedOutput {
   const explanation = block(raw, "explanation");
@@ -142,7 +149,7 @@ export function parseModelOutput(raw: string, labels: ReadonlyMap<string, string
     const loose = untaggedReply(raw);
     const card = parseCard(loose.card, labels, language);
     return {
-      explanation: loose.explanation.slice(0, CARD_LIMITS.maxExplanationLength),
+      explanation: unechoed(loose.explanation).trim().slice(0, CARD_LIMITS.maxExplanationLength),
       evidence: null,
       card,
       flags: card ? [] : ["card_missing"],
@@ -152,7 +159,7 @@ export function parseModelOutput(raw: string, labels: ReadonlyMap<string, string
   const evidence = !ev || /^none$/i.test(ev) || ev.length > CARD_LIMITS.maxEvidenceLength ? null : ev;
   const card = parseCard(block(raw, "card"), labels, language);
   return {
-    explanation: explanation.slice(0, CARD_LIMITS.maxExplanationLength),
+    explanation: unechoed(explanation).trim().slice(0, CARD_LIMITS.maxExplanationLength),
     evidence,
     card,
     flags: card ? [] : ["card_missing"],
@@ -160,14 +167,18 @@ export function parseModelOutput(raw: string, labels: ReadonlyMap<string, string
 }
 
 export function streamingExplanation(partial: string): string {
+  return unechoed(streamingBody(partial));
+}
+
+function streamingBody(partial: string): string {
   const start = partial.search(/<explanation>/i);
   if (start < 0) {
     // No tag: the prose so far, up to a tag or a card in JSON, without a tag or fence still being written.
     const cut = partial.search(/<\/?(?:explanation|evidence|card)>|```\s*(?:json)?\s*(?:\{|$)|\{\s*"/i);
-    return (cut >= 0 ? partial.slice(0, cut) : partial).replace(/(?:<\/?[a-z]*|`{1,3}[a-z]*)$/i, "").trim();
+    return (cut >= 0 ? partial.slice(0, cut) : partial).replace(/(?:<\/?[a-z_]*|`{1,3}[a-z]*)$/i, "").trim();
   }
   const body = partial.slice(start + "<explanation>".length);
   const end = body.search(/<\/explanation>/i);
   if (end >= 0) return body.slice(0, end).trim();
-  return body.replace(/<\/?[a-z]*$/i, "").trim();
+  return body.replace(/<\/?[a-z_]*$/i, "").trim();
 }

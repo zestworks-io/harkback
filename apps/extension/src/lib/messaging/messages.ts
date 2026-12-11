@@ -34,7 +34,8 @@ export type PortOut =
   | { type: "followup_delta"; text: string }
   | { type: "followup_done"; answer: string }
   | { type: "followup_error"; code: ErrorCode; retryAfterMs?: number }
-  | { type: "error"; code: ErrorCode; retryAfterMs?: number };
+  /** `modelId`: the model that failed, which is not offered again as another model to try. */
+  | { type: "error"; code: ErrorCode; retryAfterMs?: number; modelId?: string };
 
 export interface PageInfo {
   /** False when the site is disabled in settings. */

@@ -160,10 +160,10 @@ export const pages_ja: Readonly<Record<string, string>> = {
   Sites: "サイト",
   "Pages on notion.so and docs.google.com ask before anything is sent, unless the page is published or a rule above says otherwise. A GitHub page asks only when it looks private.":
     "notion.so と docs.google.com では、ページが公開されている場合や上のルールで指定した場合を除き、何かを送信する前に確認します。GitHub では、ページが非公開に見えるときだけ確認します。",
-  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.":
-    "各スイッチには 3 つの状態があります。ダッシュ＝未設定（より広いルールに従い、どれも設定していなければオフ）、チェック＝オン、空＝明示的にオフ。複数のルールがページに一致する場合、各スイッチはそれを設定している最も具体的なルールの値になります。",
-  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.":
-    "例：example.com のルールで「機密」にチェックを入れ、https://example.com/public のルールで「機密」を空にすると、/public 以下を除くサイト全体が機密になります。2 つ目のルールをダッシュのままにするとサイトに従うので、/public も機密になります。",
+  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.":
+    "各スイッチには 3 つの状態があり、クリックするたびに順に切り替わります。空の枠＝未設定（より広いルールに従い、どれも設定していなければオフ）、チェック＝オン、バツ＝明示的にオフ。オンなのはチェックだけです。複数のルールがページに一致する場合、各スイッチはそれを設定している最も具体的なルールの値になります。",
+  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.":
+    "例：example.com のルールで「機密」にチェックを入れ、https://example.com/public のルールで「機密」をバツにすると、/public 以下を除くサイト全体が機密になります。2 つ目のルールの枠を空のままにするとサイトに従うので、/public も機密になります。",
   "Only arxiv.org is scanned automatically. Allow other sites here, or mark them sensitive.":
     "自動でスキャンするのは arxiv.org のみです。他のサイトはここで許可するか、機密に指定してください。",
   '"Sensitive" is for sites whose content must not leave this computer (confidential papers, internal documents). On them, the selected text, its paragraph, the section and the page title are sent only to a local model such as Ollama, never to a remote service. With no local model available, the explanation fails instead of falling back to a remote one. Records are still kept in this browser. Add a local model above and tick "Sensitive provider" first.':
@@ -257,7 +257,10 @@ export const pages_ja: Readonly<Record<string, string>> = {
     "概念ごとに 1 つの Markdown ファイル（[[リンク]] 付き）を、選んだフォルダ内の {folder}/ に書き込みます。再度書き出すとノートが更新され、マーカー行より下に書いた内容は残ります。",
   "Draw your concepts and their relations as a map.": "概念とその関係をマップとして描きます。",
   Graph: "グラフ",
-  "Dash: inherit; ticked: on; empty: off": "ダッシュ：継承、チェック：オン、空：オフ",
+  "Not set: follows a broader rule, or off when none sets it. Click to turn on.":
+    "未設定：より広いルールに従い、なければオフ。クリックでオン。",
+  "On. Click to turn off for sure.": "オン。もう一度クリックで明示的にオフ。",
+  "Off for sure. Click to leave it not set.": "明示的にオフ。もう一度クリックで未設定に戻します。",
   "Leave sensitive sources out of backups and exports": "バックアップと書き出しに機密ソースを含めない",
   'Plain http is only allowed for this computer (127.0.0.1 / localhost) and for servers on your own network (192.168.x.x, 10.x.x.x, name.local, Tailscale); every other address must use https. A server on your own network still counts as remote. A local model (127.0.0.1 / localhost) ticked "Sensitive provider" is the one used for sensitive sources; they never use any other model.':
     "プレーンな http は、このコンピューター（127.0.0.1 / localhost）と自分のネットワーク内のサーバー（192.168.x.x、10.x.x.x、name.local、Tailscale）にのみ許可され、それ以外のアドレスは https が必要です。自分のネットワーク内のサーバーもリモート扱いです。「機密ソース用プロバイダー」にチェックしたローカルモデル（127.0.0.1 / localhost）が機密ソースに使われ、機密ソースは他のモデルを使いません。",
@@ -387,6 +390,9 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "+ Regional research sites": "+ 各地域の研究サイト",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "各地域の研究サイト：CNKI、J-STAGE、CiNii、KCI、SciELO、Redalyc、HAL。これらも自動でスキャンされます。",
+  "+ Docs, Wikipedia and forums": "+ ドキュメント、Wikipedia、フォーラム",
+  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.":
+    "ドキュメント、Wikipedia、フォーラム：MDN、Python と PyTorch のドキュメント、Read the Docs、Wikipedia、Stack Overflow と Stack Exchange、Hacker News、いくつかの Discourse フォーラム。これらも自動でスキャンされます。コードの中で選択して調べた名前（Promise、no_grad など）は、同じ書き方の箇所にだけ下線が引かれ、大文字小文字や区切りの違う普通の語には引かれません。",
   "Such a backup does not remember which sources were sensitive either: mark them again after restoring. Site rules are not in backups.":
     "このようなバックアップは、どのソースが機密だったかも覚えていません。復元後にもう一度マークしてください。サイトルールはバックアップに含まれません。",
   "Confirm this relation": "この関係を確定",

@@ -181,9 +181,12 @@ export default defineBackground(() => {
     } | null = null;
     let busy = false;
     let closed = false;
+    /** The model the explanation under way was asked of; an error names it. */
+    let usedModel: string | undefined;
 
     const post = (m: PortOut): void => {
-      if (!closed) port.postMessage(m);
+      if (closed) return;
+      port.postMessage(m.type === "error" && usedModel !== undefined ? { ...m, modelId: usedModel } : m);
     };
     // The explanation is already on screen; a failed write must not replace it with an error.
     const unrecorded = (): void => post({ type: "done", encounterId: null, recorded: false, sensitive: false });
@@ -227,6 +230,7 @@ export default defineBackground(() => {
 
     async function start(req: ExplainRequestMsg): Promise<void> {
       busy = true;
+      usedModel = undefined;
       try {
         const settings = await loadSettings();
         const state = await getState();
@@ -234,6 +238,7 @@ export default defineBackground(() => {
         const planned = planExplain(req, { url, incognito }, settings, state);
         if (planned.kind === "error") return post({ type: "error", code: planned.code });
         const { plan } = planned;
+        usedModel = plan.model.id;
         if (!(await canReach(plan.model))) return post({ type: "error", code: "no_permission" });
         const asked = Date.now();
         const rate = await acquireRate(settings, asked);
@@ -281,6 +286,7 @@ export default defineBackground(() => {
     async function startFormula(req: ExplainRequestMsg & { formula: FormulaRequestMsg }, settings: Settings, state: State): Promise<void> {
       const plan = planFormula(req, { url, incognito }, settings, state);
       if (plan.kind === "error") return post({ type: "error", code: plan.code });
+      usedModel = plan.model.id;
       if (!(await canReach(plan.model))) return post({ type: "error", code: "no_permission" });
       const asked = Date.now();
       const rate = await acquireRate(settings, asked);

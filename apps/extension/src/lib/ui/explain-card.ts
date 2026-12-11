@@ -35,6 +35,18 @@ export interface CardModel {
   label: string;
 }
 
+/**
+ * The models to offer after one failed: every model but that one. Two models with the same label (two "Chrome built-in" entries)
+ * are told apart by their place in the settings, so no two buttons read the same.
+ */
+export function otherModels(models: readonly { id: string; label: string }[], failed: string | undefined): { id: string; label: string }[] {
+  const count = new Map<string, number>();
+  for (const m of models) count.set(m.label, (count.get(m.label) ?? 0) + 1);
+  return models.flatMap((m, i) =>
+    m.id === failed ? [] : [{ id: m.id, label: (count.get(m.label) ?? 0) > 1 ? `${m.label} (${i + 1})` : m.label }],
+  );
+}
+
 /** Failures where trying again can help; a partial explanation stays visible. */
 const RETRYABLE = new Set<ErrorCode>(["timeout", "network", "http", "rate_limited", "internal", "aborted"]);
 /** Failures that another model may not have: worth offering the other models. */
@@ -232,7 +244,8 @@ export class ExplainCard {
     this.body.replaceChildren(choiceBox(this.lang, (choice, remember) => this.handlers.onChoose(choice, remember)));
   }
 
-  error(code: ErrorCode, retryAfterMs?: number): void {
+  /** `failedModel`: the model that failed, left out of the other models offered. */
+  error(code: ErrorCode, retryAfterMs?: number, failedModel?: string): void {
     this.asking = false;
     this.endSymbolsPending();
     this.body.classList.remove("hb-loading");
@@ -241,7 +254,7 @@ export class ExplainCard {
     else this.body.replaceChildren(box);
     // Nothing is under way any more, whatever the footer offers next.
     this.footer.querySelector('[data-hb="stop"]')?.remove();
-    const others = MODEL_SPECIFIC.has(code) && this.models.length > 1 ? this.models : [];
+    const others = MODEL_SPECIFIC.has(code) && this.models.length > 1 ? otherModels(this.models, failedModel) : [];
     if (RETRYABLE.has(code) || others.length > 0) {
       this.footer.replaceChildren(
         ...(RETRYABLE.has(code)

@@ -18,7 +18,8 @@ export const ACTIONS = [
 ] as const;
 export const SENSITIVITIES = ["normal", "sensitive"] as const;
 export const CONSENT_SCOPES = ["this_record", "this_source", "all_public_sources"] as const;
-export const ENCOUNTER_FLAGS = ["card_missing"] as const;
+/** `selected_in_code`: the reader selected the term inside code (inline or a sample), so it is a name in code and matched as written. */
+export const ENCOUNTER_FLAGS = ["card_missing", "selected_in_code"] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 export type Tier = (typeof TIERS)[number];

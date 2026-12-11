@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
 import type { Locator } from "@harkback/spec";
-import { formulaElement, isFormula, mathHost, shownText } from "./formula";
+import { formulaElement, isFormula, isScreenReaderCopy, mathHost, shownText } from "./formula";
 import { profileFor } from "./site-profiles";
 import { isArxivUrl } from "./source-id";
 
@@ -147,6 +147,25 @@ function inCodeSample(el: Element, root: Element): boolean {
   return false;
 }
 
+/** Code written in a sentence, and the lines of editors that draw code (CodeMirror, Monaco). */
+const CODE_ELEMENT = "code, samp, tt, .blob-code, .cm-line, .CodeMirror-line, .view-line";
+
+/** A comment or docstring as highlighters mark it: Pygments, GitHub, highlight.js, Prism, CodeMirror. Its words are prose. */
+const CODE_COMMENT = ".c, .c1, .cm, .ch, .cs, .cpf, .sd, .pl-c, .hljs-comment, .token.comment, .cm-comment, .tok-comment, .comment";
+
+/**
+ * Whether a selection lies wholly inside code: inline `code` in a sentence or a code sample, outside its comments. What is
+ * selected there is a name in code ("Promise", "no_grad"), which is matched as written.
+ */
+export function selectionInCode(range: Range): boolean {
+  const node = range.commonAncestorContainer;
+  const el = node.nodeType === ELEMENT ? (node as Element) : node.parentElement;
+  if (!el) return false;
+  if (el.closest(CODE_COMMENT)) return false;
+  if (el.closest(CODE_ELEMENT)) return true;
+  return inCodeSample(el, el.ownerDocument.documentElement);
+}
+
 function commonAncestor(a: Element, b: Element): Element {
   const seen = new Set<Element>();
   for (let x: Element | null = a; x; x = x.parentElement) seen.add(x);
@@ -220,7 +239,7 @@ export function extractPage(doc: Document, url: string, rootOverride?: Element):
     }
     if (node.nodeType !== ELEMENT) return;
     const el = node as Element;
-    if (SKIP.has(el.localName) || isHidden(el)) return;
+    if (SKIP.has(el.localName) || isHidden(el) || isScreenReaderCopy(el)) return;
     // A formula is read as its LaTeX, whichever renderer drew it, and not as the glyphs and screen-reader copy it is drawn with.
     if (isFormula(el)) {
       add(el, mathHost(el)?.tex ?? el.textContent ?? "");

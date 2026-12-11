@@ -151,6 +151,18 @@ describe("buildRecordEvents", () => {
     expect(enc?.type === "encounter.created" && enc.payload?.flags).toEqual(["card_missing"]);
   });
 
+  it("flags a selection made in code, and only then", () => {
+    const flags = (o: Partial<RecordInput>) => {
+      const enc = buildRecordEvents(input(o)).find((e) => e.type === "encounter.created");
+      return enc?.type === "encounter.created" ? enc.payload?.flags : undefined;
+    };
+    expect(flags({ inCode: true })).toEqual(["selected_in_code"]);
+    expect(flags({ inCode: true, parsed: parsed(null) })).toEqual(["card_missing", "selected_in_code"]);
+    expect(flags({ inCode: false })).toEqual([]);
+    expect(flags({})).toEqual([]);
+    for (const e of buildRecordEvents(input({ inCode: true }))) expect(parseEvent(e).kind).toBe("event");
+  });
+
   it("skips edges that point back to the concept itself", () => {
     const events = buildRecordEvents(
       input({ parsed: parsed(card({ broader: ["Low-Rank Adaptation"], variants: [], prerequisites: [] })) }),

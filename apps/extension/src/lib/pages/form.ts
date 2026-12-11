@@ -18,18 +18,26 @@ export function checkbox(checked: boolean, onChange: (v: boolean) => void, attrs
   return el;
 }
 
-/** A checkbox with a third state: left alone (inherits from a broader rule), on, or explicitly off. */
+/**
+ * A checkbox with a third state: left alone (inherits from a broader rule), on, or explicitly off. Only "on" looks ticked: left
+ * alone is an empty box, and explicitly off is a box with a cross, so a setting that is not on never looks as if it were.
+ */
 export function triState(
   value: boolean | undefined,
   onChange: (v: boolean | undefined) => void,
-  title: string,
+  titles: { unset: string; on: string; off: string },
   attrs: Record<string, unknown> = {},
 ) {
   let current = value;
-  const el = h("input", { type: "checkbox", title, ...attrs });
+  const el = h("input", { type: "checkbox", ...attrs });
+  el.dataset.tri = "";
   const paint = () => {
-    el.indeterminate = current === undefined;
+    const state = current === undefined ? "unset" : current ? "on" : "off";
     el.checked = current === true;
+    // Drawn by the CSS from data-state, so this shows nothing; it makes screen readers say "mixed" for not set, apart from off.
+    el.indeterminate = current === undefined;
+    el.dataset.state = state;
+    el.title = titles[state];
   };
   paint();
   el.addEventListener("click", () => {

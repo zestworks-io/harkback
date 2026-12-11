@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Promise - JavaScript | Example Docs</title>
+    <meta name="description" content="A reference page for an object in a programming language." />
+  </head>
+  <body>
+    <header>
+      <nav><a href="/">Docs</a> <a href="/en-US/docs/Web/JavaScript">JavaScript</a></nav>
+    </header>
+    <main>
+      <article class="main-page-content">
+        <h1>Asynchronous results</h1>
+        <p id="p-intro">We promise nothing about timing. Several promises may run at once, and their order is not fixed.</p>
+        <pre class="brush: js notranslate"><code>const ps = urls.map((u) =&gt; fetch(u));
+const results = await Promise.all(ps);</code></pre>
+        <h2>Description</h2>
+        <p id="p-prose">
+          Code written with <code id="c-all">Promise.all()</code> waits for every member of a list. The
+          <code id="c-promise">Promise</code> object represents the eventual completion of an asynchronous operation and its resulting
+          value.
+        </p>
+        <p id="p-callback">An older style passed a <em id="w-callback">callback</em> instead.</p>
+      </article>
+    </main>
+    <footer>Example Docs</footer>
+  </body>
+</html>

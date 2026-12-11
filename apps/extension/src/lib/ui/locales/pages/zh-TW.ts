@@ -159,10 +159,10 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   Sites: "網站",
   "Pages on notion.so and docs.google.com ask before anything is sent, unless the page is published or a rule above says otherwise. A GitHub page asks only when it looks private.":
     "notion.so 和 docs.google.com 上的頁面，除非已發布或上面的規則另有設定，否則在傳送任何內容之前都會先詢問。GitHub 頁面只有在看起來是私有的時候才會詢問。",
-  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.":
-    "每個開關有三種狀態：橫線＝未設定（沿用範圍更大的規則，都沒有設定則為關閉）；勾選＝開啟；空白＝確定關閉。多條規則符合同一頁面時，每個開關採用有設定它的規則中最具體的那一條。",
-  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.":
-    "例如：規則「example.com」勾選「敏感」，規則「https://example.com/public」的「敏感」留空。整個網站都是敏感的，只有 /public 底下的頁面例外。若第二條規則維持橫線，它就沿用整站設定，/public 也會是敏感的。",
+  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.":
+    "每個開關有三種狀態，點擊依序切換：空框＝未設定（沿用範圍更大的規則，都沒有設定則為關閉）；勾選＝開啟；叉＝確定關閉。只有勾選才是開啟。多條規則符合同一頁面時，每個開關採用有設定它的規則中最具體的那一條。",
+  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.":
+    "例如：規則「example.com」勾選「敏感」，規則「https://example.com/public」的「敏感」設為叉。整個網站都是敏感的，只有 /public 底下的頁面例外。若第二條規則的方框維持空白，它就沿用整站設定，/public 也會是敏感的。",
   "Only arxiv.org is scanned automatically. Allow other sites here, or mark them sensitive.":
     "只有 arxiv.org 會自動掃描。其他網站可以在這裡允許，或標為敏感。",
   '"Sensitive" is for sites whose content must not leave this computer (confidential papers, internal documents). On them, the selected text, its paragraph, the section and the page title are sent only to a local model such as Ollama, never to a remote service. With no local model available, the explanation fails instead of falling back to a remote one. Records are still kept in this browser. Add a local model above and tick "Sensitive provider" first.':
@@ -254,7 +254,9 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
     "每個概念一個 Markdown 檔案，附有 [[連結]]，寫入所選資料夾中的 {folder}/；再次匯出會更新筆記，你寫在標記行下方的內容會保留。",
   "Draw your concepts and their relations as a map.": "把概念和它們的關係畫成一張圖。",
   Graph: "關係圖",
-  "Dash: inherit; ticked: on; empty: off": "橫線：繼承；勾選：開；空白：關",
+  "Not set: follows a broader rule, or off when none sets it. Click to turn on.": "未設定：沿用範圍更大的規則，沒有則為關閉。點擊開啟。",
+  "On. Click to turn off for sure.": "開啟。再點擊設為確定關閉。",
+  "Off for sure. Click to leave it not set.": "確定關閉。再點擊改回未設定。",
   "Leave sensitive sources out of backups and exports": "備份和匯出時不包含敏感來源的內容",
   'Plain http is only allowed for this computer (127.0.0.1 / localhost) and for servers on your own network (192.168.x.x, 10.x.x.x, name.local, Tailscale); every other address must use https. A server on your own network still counts as remote. A local model (127.0.0.1 / localhost) ticked "Sensitive provider" is the one used for sensitive sources; they never use any other model.':
     "純 http 只允許用於本機（127.0.0.1 / localhost）和你自己網路中的伺服器（192.168.x.x、10.x.x.x、name.local、Tailscale）；其他位址必須使用 https。自己網路中的伺服器仍算遠端。勾選「敏感來源專用」的本機模型（127.0.0.1 / localhost）會用於敏感來源；敏感來源不會使用其他模型。",
@@ -378,6 +380,9 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "+ Regional research sites": "+ 各地區的研究網站",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "各地區的研究網站：中國知網（CNKI）、J-STAGE、CiNii、KCI、SciELO、Redalyc 與 HAL，同樣自動掃描。",
+  "+ Docs, Wikipedia and forums": "+ 文件、維基百科和論壇",
+  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.":
+    "文件、維基百科和論壇：MDN、Python 與 PyTorch 文件、Read the Docs、維基百科、Stack Overflow 與 Stack Exchange、Hacker News，以及幾個 Discourse 論壇，同樣自動掃描。在程式碼裡選取查過的名稱（如 Promise、no_grad）只按原樣劃線，不會比對到大小寫或寫法不同的一般詞語。",
   "Such a backup does not remember which sources were sensitive either: mark them again after restoring. Site rules are not in backups.":
     "這樣的備份也不記得哪些來源是敏感的；還原後請重新標記它們。網站規則不在備份裡。",
   "Confirm this relation": "確認這個關係",

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Softmax function - Wikipedia</title>
+    <style>
+      mjx-container[display="true"] {
+        display: block;
+        text-align: center;
+        margin: 1em 0;
+      }
+      .mwe-math-mathml-a11y {
+        clip: rect(1px, 1px, 1px, 1px);
+        overflow: hidden;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mw-content-text">
+      <div class="mw-parser-output">
+        <h1 id="firstHeading">Softmax function</h1>
+        <p id="p-intro">
+          The <b id="w-softmax">softmax</b> function takes as input a vector of real numbers and normalizes it into a probability
+          distribution.
+        </p>
+        <h2>Definition</h2>
+        <p id="p-def">The standard softmax function is defined, for a vector of <i>K</i> real numbers, <span id="w-with">with</span></p>
+        <dl>
+          <dd id="p-eq">
+            <span class="mwe-math-mathml-a11y"
+              ><math
+                id="eq-math"
+                class="mwe-math-element mwe-math-element-block mathjax_ignore"
+                display="block"
+                data-mw='{"name":"math","attrs":{},"body":{"extsrc":"{\\displaystyle \\sigma (\\mathbf {z} )_{i}={\\frac {e^{z_{i}}}{\\sum _{j=1}^{K}e^{z_{j}}}}}"}}'
+                ><mi>σ</mi><mo stretchy="false">(</mo><mi mathvariant="bold">z</mi><msub><mo stretchy="false">)</mo><mi>i</mi></msub
+                ><mo>=</mo
+                ><mfrac
+                  ><msup
+                    ><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup
+                  ><mrow
+                    ><munderover
+                      ><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow
+                      ><mi>K</mi></munderover
+                    ><msup
+                      ><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup
+                    ></mrow
+                  ></mfrac
+                ></math
+              ></span
+            ><mjx-container id="eq-drawing" class="MathJax" jax="SVG" display="true"
+              ><svg xmlns="http://www.w3.org/2000/svg" width="220" height="56" viewBox="0 0 220 56">
+                <g class="mwe-math-element mwe-math-element-block"><rect x="4" y="8" width="212" height="40" fill="#ddd"></rect></g></svg
+            ></mjx-container>
+          </dd>
+        </dl>
+        <p id="p-after">The function turns each <span id="w-score">score</span> into a weight between zero and one.</p>
+      </div>
+    </div>
+  </body>
+</html>

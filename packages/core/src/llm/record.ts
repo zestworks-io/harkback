@@ -67,6 +67,8 @@ export interface RecordInput {
   conceptId: string | null;
   /** The explain language the card's translations are written in; recorded on each proposed name. */
   language?: string;
+  /** The selection was made inside code: the term is a name in code, matched only as written. */
+  inCode?: boolean;
   newId?: () => string;
 }
 
@@ -171,7 +173,7 @@ export function buildRecordEvents(input: RecordInput): HarkEvent[] {
         evidence_span: parsed.evidence,
         model: input.model.slice(0, CARD_LIMITS.maxModelNameLength),
       },
-      flags: parsed.flags,
+      flags: input.inCode ? [...parsed.flags, "selected_in_code"] : parsed.flags,
     }),
   );
 

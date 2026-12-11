@@ -159,6 +159,28 @@ export const REGIONAL_RESEARCH_SITES: Readonly<Record<string, readonly string[]>
 /** Video sites whose captions are read. Never part of the research sites: the reader adds them on purpose. */
 export const VIDEO_SITES: readonly string[] = ["youtube.com", "coursera.org", "edx.org", "panopto.com"];
 
+/**
+ * Documentation, Wikipedia, and question-and-answer sites and forums, scanned automatically once the reader adds them. Names
+ * selected in code on a docs page are matched as written. Discourse forums live on their own domains; these are a few public ones.
+ */
+export const REFERENCE_SITES: readonly string[] = [
+  "developer.mozilla.org",
+  "docs.python.org",
+  "pytorch.org",
+  "readthedocs.io",
+  "wikipedia.org",
+  "stackoverflow.com",
+  "stackexchange.com",
+  "mathoverflow.net",
+  "superuser.com",
+  "serverfault.com",
+  "askubuntu.com",
+  "news.ycombinator.com",
+  "meta.discourse.org",
+  "discuss.python.org",
+  "discuss.huggingface.co",
+];
+
 /** Sites whose pages are mostly private. A page there that cannot be judged public is asked about before anything is sent. */
 export const PRIVATE_BY_DEFAULT_SITES: readonly string[] = ["notion.so", "docs.google.com"];
 
@@ -186,6 +208,11 @@ export function addSuggestedSites(rules: SiteRule[]): number {
 /** Same for the regional research sites. */
 export function addRegionalSites(rules: SiteRule[]): number {
   return addAutoScanRules(rules, Object.values(REGIONAL_RESEARCH_SITES).flat());
+}
+
+/** Same for the documentation, Wikipedia and forum sites. */
+export function addReferenceSites(rules: SiteRule[]): number {
+  return addAutoScanRules(rules, REFERENCE_SITES);
 }
 
 /** Same for the video sites. */

@@ -160,3 +160,113 @@ test("options in Arabic read right to left", async ({ context, sw, stub, extensi
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("options: Saved. goes away after a few seconds, and a warning stays", async ({ context, sw, stub, extensionId }) => {
+  await seedSettings(sw, stubSettings(stub.url, { language: "en" }));
+  const page = await context.newPage();
+  // The page's timers run on a fake clock, moved on by hand, so the test does not wait out the seconds.
+  await page.clock.install();
+  await page.goto(`chrome-extension://${extensionId}/options.html#general`);
+  const status = page.locator("[data-hb=status]");
+  const save = async (shows: string | RegExp) => {
+    await page.locator("[data-hb=save]").click();
+    await expect(status).toContainText(shows);
+  };
+
+  await save("Saved.");
+  await page.clock.runFor(3500);
+  await expect(status).toHaveText("Saved.");
+  await page.clock.runFor(600);
+  await expect(status).toHaveText("");
+
+  // Saving again restarts the time: the first save's timer does not clear the second "Saved." early.
+  await save("Saved.");
+  await page.clock.runFor(2500);
+  await save("Saved.");
+  await page.clock.runFor(2500);
+  await expect(status).toHaveText("Saved.");
+  await page.clock.runFor(1600);
+  await expect(status).toHaveText("");
+
+  // A warning stays, and a "Saved." timer from before does not clear it.
+  await save("Saved.");
+  await page.locator("[data-hb=tab-models]").click();
+  await page.locator("[data-hb=add-model]").click();
+  await page.locator("[data-hb=model-base-url]").last().fill("http://api.example.com/v1");
+  await page.locator("[data-hb=model-name]").last().fill("gpt");
+  await save("Please check:");
+  await page.clock.runFor(60_000);
+  await expect(status).toContainText("Please check:");
+});
+
+test("options: saving clears what a suggestion button said", async ({ context, sw, stub, extensionId }) => {
+  await seedSettings(sw, stubSettings(stub.url, { language: "en" }));
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/options.html#sites`);
+  // The browser's permission prompt cannot be answered from a test; grant the new sites as if the reader had.
+  await page.evaluate(() => {
+    const chrome = (globalThis as unknown as { chrome: { permissions: { request: (o: unknown) => Promise<boolean> } } }).chrome;
+    chrome.permissions.request = () => Promise.resolve(true);
+  });
+  const note = page.locator("[data-hb=suggest-note]");
+  await page.locator("[data-hb=add-youtube]").click();
+  await expect(note).toContainText("Save to grant site access");
+  await page.locator("[data-hb=save]").click();
+  await expect(page.locator("[data-hb=status]")).toHaveText("Saved.");
+  await expect(note).toHaveText("");
+});
+
+test("options: a site switch goes not set, on, off and back, and only on looks ticked", async ({ context, sw, stub, extensionId }) => {
+  await seedSettings(sw, stubSettings(stub.url, { language: "en" }));
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/options.html#sites`);
+  await page.locator("[data-hb=add-site]").click();
+  // A host the test build is already allowed on, so saving asks for nothing.
+  await page.locator("[data-hb=site-pattern]").fill("blog.example.com");
+  const auto = page.locator("[data-hb=site-auto]");
+  const look = () =>
+    auto.evaluate((el: HTMLInputElement) => ({
+      state: el.dataset.state,
+      checked: el.checked,
+      indeterminate: el.indeterminate,
+      background: getComputedStyle(el).backgroundColor,
+      mark: getComputedStyle(el, "::before").content,
+    }));
+  const saved = async () => {
+    await page.locator("[data-hb=save]").click();
+    await expect(page.locator("[data-hb=status]")).toHaveText("Saved.");
+    const s = (await sw.evaluate(
+      async () => (await (globalThis as unknown as { chrome: ChromeApi }).chrome.storage.local.get("settings")).settings,
+    )) as {
+      sites: Record<string, unknown>[];
+    };
+    return s.sites[0]!;
+  };
+
+  const empty = await look();
+  expect(empty).toMatchObject({ state: "unset", checked: false, indeterminate: true, mark: "none" });
+  expect("autoScan" in (await saved())).toBe(false);
+
+  await auto.click();
+  const on = await look();
+  expect(on).toMatchObject({ state: "on", checked: true, indeterminate: false, mark: '"✓"' });
+  // Only "on" is filled.
+  expect(on.background).not.toBe(empty.background);
+  expect((await saved()).autoScan).toBe(true);
+
+  await auto.click();
+  const off = await look();
+  expect(off).toMatchObject({ state: "off", checked: false, indeterminate: false, mark: '"✕"' });
+  expect(off.background).toBe(empty.background);
+  expect((await saved()).autoScan).toBe(false);
+
+  // Space toggles it like a click.
+  await auto.focus();
+  await page.keyboard.press("Space");
+  expect(await look()).toMatchObject({ state: "unset", checked: false, indeterminate: true, mark: "none" });
+  expect("autoScan" in (await saved())).toBe(false);
+  // Saving draws the rows again; focus the new switch.
+  await auto.focus();
+  await page.keyboard.press("Space");
+  expect(await look()).toMatchObject({ state: "on", checked: true });
+});

@@ -160,10 +160,10 @@ export const pages_ko: Readonly<Record<string, string>> = {
   Sites: "사이트",
   "Pages on notion.so and docs.google.com ask before anything is sent, unless the page is published or a rule above says otherwise. A GitHub page asks only when it looks private.":
     "notion.so와 docs.google.com에서는 페이지가 게시되었거나 위 규칙에서 달리 정하지 않은 한, 무언가를 보내기 전에 먼저 묻습니다. GitHub에서는 페이지가 비공개로 보일 때만 묻습니다.",
-  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.":
-    "각 스위치에는 세 가지 상태가 있습니다. 대시 = 설정 안 함(더 넓은 규칙을 따르고, 설정한 규칙이 없으면 꺼짐), 체크 = 켜짐, 빈 칸 = 명시적으로 꺼짐. 여러 규칙이 한 페이지에 일치하면 각 스위치는 그 값을 정한 가장 구체적인 규칙을 따릅니다.",
-  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.":
-    "예: example.com 규칙에서 '민감'을 체크하고 https://example.com/public 규칙에서 '민감'을 비우면, /public 아래 페이지를 제외한 사이트 전체가 민감합니다. 두 번째 규칙을 대시로 두면 사이트를 따르므로 /public도 민감합니다.",
+  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.":
+    "각 스위치에는 세 가지 상태가 있으며 클릭할 때마다 이 순서로 바뀝니다. 빈 칸 = 설정 안 함(더 넓은 규칙을 따르고, 설정한 규칙이 없으면 꺼짐), 체크 = 켜짐, X = 명시적으로 꺼짐. 켜진 것은 체크뿐입니다. 여러 규칙이 한 페이지에 일치하면 각 스위치는 그 값을 정한 가장 구체적인 규칙을 따릅니다.",
+  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.":
+    "예: example.com 규칙에서 '민감'을 체크하고 https://example.com/public 규칙에서 '민감'을 X로 두면, /public 아래 페이지를 제외한 사이트 전체가 민감합니다. 두 번째 규칙의 칸을 비워 두면 사이트를 따르므로 /public도 민감합니다.",
   "Only arxiv.org is scanned automatically. Allow other sites here, or mark them sensitive.":
     "자동 스캔은 arxiv.org에서만 이루어집니다. 다른 사이트는 여기서 허용하거나 민감한 출처로 지정하세요.",
   '"Sensitive" is for sites whose content must not leave this computer (confidential papers, internal documents). On them, the selected text, its paragraph, the section and the page title are sent only to a local model such as Ollama, never to a remote service. With no local model available, the explanation fails instead of falling back to a remote one. Records are still kept in this browser. Add a local model above and tick "Sensitive provider" first.':
@@ -255,7 +255,10 @@ export const pages_ko: Readonly<Record<string, string>> = {
     "개념마다 [[링크]]가 포함된 Markdown 파일 하나를 선택한 폴더의 {folder}/에 씁니다. 다시 내보내면 노트가 갱신되고, 표시 줄 아래에 쓴 내용은 유지됩니다.",
   "Draw your concepts and their relations as a map.": "개념과 그 관계를 지도로 그립니다.",
   Graph: "그래프",
-  "Dash: inherit; ticked: on; empty: off": "대시: 상속 · 체크: 켜짐 · 빈 칸: 꺼짐",
+  "Not set: follows a broader rule, or off when none sets it. Click to turn on.":
+    "설정 안 함: 더 넓은 규칙을 따르며, 없으면 꺼짐. 클릭하면 켜집니다.",
+  "On. Click to turn off for sure.": "켜짐. 다시 클릭하면 명시적으로 꺼집니다.",
+  "Off for sure. Click to leave it not set.": "명시적으로 꺼짐. 다시 클릭하면 설정 안 함으로 돌아갑니다.",
   "Leave sensitive sources out of backups and exports": "백업과 내보내기에 민감한 출처 제외",
   'Plain http is only allowed for this computer (127.0.0.1 / localhost) and for servers on your own network (192.168.x.x, 10.x.x.x, name.local, Tailscale); every other address must use https. A server on your own network still counts as remote. A local model (127.0.0.1 / localhost) ticked "Sensitive provider" is the one used for sensitive sources; they never use any other model.':
     "일반 http는 이 컴퓨터(127.0.0.1 / localhost)와 내 네트워크의 서버(192.168.x.x, 10.x.x.x, name.local, Tailscale)에만 허용되며, 그 외 주소는 https를 사용해야 합니다. 내 네트워크의 서버도 원격으로 취급됩니다. '민감한 출처용 모델'에 체크한 로컬 모델(127.0.0.1 / localhost)이 민감한 출처에 사용되며, 민감한 출처는 다른 모델을 사용하지 않습니다.",
@@ -384,6 +387,9 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "+ Regional research sites": "+ 지역별 연구 사이트",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "지역별 연구 사이트: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc, HAL. 이 사이트들도 자동으로 스캔됩니다.",
+  "+ Docs, Wikipedia and forums": "+ 문서, 위키백과, 포럼",
+  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.":
+    "문서, 위키백과, 포럼: MDN, Python 및 PyTorch 문서, Read the Docs, 위키백과, Stack Overflow와 Stack Exchange, Hacker News, 그리고 몇몇 Discourse 포럼도 자동으로 스캔됩니다. 코드 안에서 선택해 찾아본 이름(Promise, no_grad)은 똑같이 쓰인 곳에만 밑줄이 그어지며, 대소문자나 띄어쓰기가 다른 일반 단어에는 그어지지 않습니다.",
   "Such a backup does not remember which sources were sensitive either: mark them again after restoring. Site rules are not in backups.":
     "이런 백업은 어떤 출처가 민감했는지도 기억하지 않습니다. 복원한 뒤 다시 표시하세요. 사이트 규칙은 백업에 들어 있지 않습니다.",
   "Confirm this relation": "이 관계 확인",

@@ -6,7 +6,14 @@ import { choice, input, triState } from "./form";
 /** One site rule in Settings: its pattern, the three settings that may be inherited, and the model it uses. */
 export function siteRow(draft: Settings, r: SiteRule, i: number, render: () => void): HTMLElement {
   const L = (zh: string, en: string) => pick(draft.language, zh, en);
-  const tip = L("—：继承；勾选：开；空：关", "Dash: inherit; ticked: on; empty: off");
+  const tip = {
+    unset: L(
+      "未设置：沿用范围更大的规则，没有则为关。点击打开。",
+      "Not set: follows a broader rule, or off when none sets it. Click to turn on.",
+    ),
+    on: L("开。再点击设为明确关闭。", "On. Click to turn off for sure."),
+    off: L("明确关闭。再点击改回未设置。", "Off for sure. Click to leave it not set."),
+  };
   const flag =
     (r: SiteRule, key: "autoScan" | "sensitive" | "disabled") =>
     (v: boolean | undefined): void => {

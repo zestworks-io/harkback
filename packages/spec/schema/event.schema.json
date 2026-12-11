@@ -919,7 +919,8 @@
                   "items": {
                     "type": "string",
                     "enum": [
-                      "card_missing"
+                      "card_missing",
+                      "selected_in_code"
                     ]
                   }
                 }

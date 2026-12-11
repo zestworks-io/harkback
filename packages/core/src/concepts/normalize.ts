@@ -136,6 +136,40 @@ export function normalizeName(input: string): NormalizedName {
   return { norm, script, caseKey };
 }
 
+/** An identifier, or a path of them: "no_grad", "torch.no_grad", "std::vector", "Array.prototype.map()". */
+const CODE_PATH = /^[\p{L}_$][\p{L}\p{N}_$]*(?:(?:\.|::|#|->)[\p{L}_$][\p{L}\p{N}_$]*)*(?:\(\))?$/u;
+
+/** Whether a name is one identifier or a path of them, with or without call parentheses. */
+export function isCodeName(name: string): boolean {
+  const s = name.trim();
+  return CODE_PATH.test(s) && /\p{L}/u.test(s);
+}
+
+/**
+ * Whether a name is written the way only code writes it: with an underscore, as a path ("torch.nn.functional", "std::vector"), with
+ * call parentheses ("map()"), or in lower camel case ("useState"). Such a name is matched as written. A capitalised word
+ * ("Promise") or a product name ("PyTorch") is not: it is a name in code only when the reader selected it in code. Nor are
+ * the names science writes with a small first letter ("mRNA", "siRNA", "pKa", "iPhone"): lower camel case starts with a word of
+ * two or more small letters and has a capital followed by a small letter.
+ */
+export function looksLikeCode(name: string): boolean {
+  const s = name.trim();
+  if (!isCodeName(s)) return false;
+  // One dot is how product names are written too ("Node.js", "ASP.NET"); a path of three names or more is code.
+  return (
+    /\w_|_\w|^_|_$/.test(s) ||
+    /::|#|->/.test(s) ||
+    s.split(".").length >= 3 ||
+    s.endsWith("()") ||
+    /^\p{Ll}{2,}[\p{L}\p{N}]*\p{Lu}\p{Ll}/u.test(s)
+  );
+}
+
+/** A name in code as it is matched: without the call parentheses, which a page may or may not write. */
+export function codePattern(name: string): string {
+  return name.trim().replace(/\(\)$/, "");
+}
+
 export function identityKey(name: string): string {
   const n = normalizeName(name);
   return n.caseKey ?? n.norm;

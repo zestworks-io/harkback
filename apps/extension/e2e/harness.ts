@@ -15,6 +15,7 @@ export interface ChromeApi {
   alarms: { get(name: string): Promise<unknown>; create(name: string, info: { when: number }): Promise<void> };
   tabs: { query(q: Record<string, unknown>): Promise<{ id?: number }[]>; sendMessage(id: number, m: unknown): Promise<unknown> };
   downloads: { search(query: Record<string, unknown>): Promise<{ filename: string; state: string }[]> };
+  scripting: { getRegisteredContentScripts(): Promise<{ matches?: string[] }[]> };
 }
 
 function fixture(name: string): string {
@@ -56,6 +57,10 @@ export const test = base.extend<{ stub: StubServer; context: BrowserContext; sw:
       page(/\/(pub|mobilebasic)\/?$/.test(pathOf(route)) ? "gdocs/pub.html" : "gdocs/edit.html")(route),
     );
     await context.route("https://example.github.io/**", (route) => page("devblog/post.html")(route));
+    // A reference page with names in code, at a host among the reference sites.
+    await context.route("https://developer.mozilla.org/**", (route) => page("reference/promise.html")(route));
+    // Wikipedia's reading view, whose formulas MathJax draws as SVG after a hidden MathML copy for screen readers.
+    await context.route("https://en.wikipedia.org/**", (route) => page("wikipedia/softmax.html")(route));
     // Formulas drawn by KaTeX and MathJax, on a site the test build may run on; routes added later take precedence.
     await context.route("https://blog.example.com/math/**", (route) => page("rendered-math.html")(route));
     // A lecture page with a video and its WebVTT caption track, as Coursera, edX or Panopto serve them.
@@ -119,6 +124,23 @@ export async function seedSettings(sw: Worker, settings: Record<string, unknown>
   await sw.evaluate(async (s) => {
     await (globalThis as unknown as { chrome: ChromeApi }).chrome.storage.local.set({ settings: s });
   }, settings);
+}
+
+/**
+ * Waits until the content script for a site rule's pattern ("wikipedia.org") is registered. A settings change registers it a
+ * moment later; a page opened before that has no content script, and would have to be loaded again.
+ */
+export async function waitForSiteScript(sw: Worker, pattern: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        sw.evaluate(async (p) => {
+          const scripts = await (globalThis as unknown as { chrome: ChromeApi }).chrome.scripting.getRegisteredContentScripts();
+          return scripts.some((s) => s.matches?.includes(`*://${p}/*`));
+        }, pattern),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
 }
 
 export async function readEvents(sw: Worker): Promise<{ type: string; payload: Record<string, unknown> | null }[]> {

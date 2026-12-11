@@ -259,9 +259,11 @@ export function symbolsOf(tex: string): string[] {
 
 /**
  * Elements a math renderer draws a formula in: KaTeX, MathJax 3 and 4, MathJax 2 (whose TeX is in the script after the
- * frame), and Wikipedia. A bare `<math>`, as arXiv's LaTeXML writes it, is a formula too.
+ * frame), and Wikipedia's image fallback. A bare `<math>`, as arXiv's LaTeXML writes it, is a formula too. Wikipedia now
+ * also draws with MathJax: its `<math>` (class mwe-math-element) is hidden for screen readers before an `mjx-container`, and
+ * MathJax copies the class onto groups of the drawing, so only the old wrapping `span` counts here.
  */
-const RENDERED = '.katex, mjx-container, [id^="MathJax-Element-"][id$="-Frame"], .mwe-math-element';
+const RENDERED = '.katex, mjx-container, [id^="MathJax-Element-"][id$="-Frame"], span.mwe-math-element';
 /** Text a renderer keeps for screen readers, copying or its source, which the reader does not see. */
 const UNSEEN =
   "annotation, annotation-xml, .katex-mathml, mjx-assistive-mml, .MJX_Assistive_MathML, .MathJax_Preview, .mwe-math-mathml-a11y, script, style";
@@ -283,7 +285,37 @@ function cleanTex(tex: string): string {
 
 /** Whether `el` is a formula of its own: a renderer's drawing, or a `<math>` outside one. */
 export function isFormula(el: Element): boolean {
-  return el.localName === "math" ? !el.parentElement?.closest(RENDERED) : el.matches(RENDERED);
+  return el.localName === "math" ? !el.parentElement?.closest(RENDERED) && !drawnElsewhere(el) : el.matches(RENDERED);
+}
+
+/** Wikipedia's hidden `<math>` copy whose drawing is the `mjx-container` right after it; the drawing is the formula. */
+function drawnElsewhere(math: Element): boolean {
+  const copy = math.parentElement?.closest(".mwe-math-mathml-a11y");
+  return !!copy && isScreenReaderCopy(copy);
+}
+
+/** Wikipedia's screen-reader copy of a formula that MathJax draws right after it; the page is read from the drawing. */
+export function isScreenReaderCopy(el: Element): boolean {
+  return el.matches(".mwe-math-mathml-a11y") && el.nextElementSibling?.localName === "mjx-container";
+}
+
+/** The `<math>` Wikipedia keeps for screen readers just before its MathJax drawing. */
+function wikipediaCopy(container: Element): Element | null {
+  const prev = container.previousElementSibling;
+  return prev?.matches(".mwe-math-mathml-a11y") ? prev.querySelector("math") : null;
+}
+
+/** The LaTeX Wikipedia keeps on its `<math>`: in `alttext`, or in the source of the page (data-mw's body.extsrc). */
+function wikipediaTex(math: Element | null | undefined): string | null {
+  if (!math) return null;
+  const alt = math.getAttribute("alttext");
+  if (alt) return alt;
+  try {
+    const src = (JSON.parse(math.getAttribute("data-mw") ?? "null") as { body?: { extsrc?: unknown } } | null)?.body?.extsrc;
+    return typeof src === "string" ? src : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The formula `el` is in: the element a renderer draws it in, or the page's `<math>`; null outside any formula. */
@@ -309,9 +341,11 @@ export function mathHost(el: Element): MathHost | null {
     return withMathml(tex, mathml, !!el.closest(".katex-display") || mathml?.getAttribute("display") === "block");
   }
   if (el.localName === "mjx-container") {
-    // MathJax 4 can keep the LaTeX on the MathML; MathJax 3 keeps only the MathML, for screen readers.
-    const mathml = el.querySelector("mjx-assistive-mml math");
-    const tex = el.getAttribute("data-latex") ?? mathml?.getAttribute("data-latex");
+    // MathJax 4 can keep the LaTeX on the MathML; MathJax 3 keeps only the MathML, for screen readers. Wikipedia keeps its
+    // MathML, with the LaTeX, just before the drawing.
+    const wiki = wikipediaCopy(el);
+    const mathml = el.querySelector("mjx-assistive-mml math") ?? wiki;
+    const tex = el.getAttribute("data-latex") ?? mathml?.getAttribute("data-latex") ?? wikipediaTex(wiki);
     return withMathml(tex, mathml, el.getAttribute("display") === "true" || mathml?.getAttribute("display") === "block");
   }
   if (el.matches(".mwe-math-element")) {
@@ -373,6 +407,11 @@ function shownCharacters(range: Range, formula: Element): { total: number; inMat
     inMath += drawn;
   }
   return { total, inMath };
+}
+
+/** How many words with letters or digits a piece of text holds. */
+function wordsIn(text: string): number {
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
 function asElement(n: Node): Element | null {
@@ -462,7 +501,7 @@ function renderedSelection(range: Range, formula: Element, host: MathHost): Form
 /** The formulas a range touches, each once: a renderer's `<math>` copy is part of its drawing, not a formula of its own. */
 function formulasIn(common: Element, range: Range): Element[] {
   return [...common.querySelectorAll(`${RENDERED}, math`)].filter(
-    (m) => range.intersectsNode(m) && formulaElement(m.parentElement) === null,
+    (m) => range.intersectsNode(m) && formulaElement(m.parentElement) === null && !(m.localName === "math" && drawnElsewhere(m)),
   );
 }
 
@@ -489,7 +528,11 @@ export function formulaSelection(range: Range): FormulaSelection | null {
     if (hits.length > 1 && row && hits.every((m) => m.localName === "math" && m.closest("tr") === row)) return rowSelection(row, hits);
     if (hits.length !== 1) return null;
     const shown = shownCharacters(range, hits[0]!);
-    if (shown.total === 0 || shown.inMath / shown.total < MATH_SHARE) return null;
+    // A display formula and the one word before or after it ("with σ(z) = …", dragged across because the drawing selects
+    // nothing) is the formula: the word alone is no term. Inline math is not: "temperature τ" or "Let d_k" is prose.
+    const prose = wordsIn(shownText(common, range));
+    const oneWord = shown.inMath > 0 && isDisplay(hits[0]!) && prose - wordsIn(shownText(hits[0]!, range)) <= 1;
+    if (shown.total === 0 || (shown.inMath / shown.total < MATH_SHARE && !oneWord)) return null;
     if (hits[0]!.localName !== "math") {
       const host = mathHost(hits[0]!);
       return host ? { tex: host.tex, element: hits[0]!, ...(host.mathml ? { mathml: host.mathml } : {}) } : null;

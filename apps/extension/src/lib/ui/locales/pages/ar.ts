@@ -161,10 +161,10 @@ export const pages_ar: Readonly<Record<string, string>> = {
   Sites: "المواقع",
   "Pages on notion.so and docs.google.com ask before anything is sent, unless the page is published or a rule above says otherwise. A GitHub page asks only when it looks private.":
     "تسأل الصفحات في notion.so وdocs.google.com قبل إرسال أي شيء، ما لم تكن الصفحة منشورة أو تنص قاعدة أعلاه على غير ذلك. وتسأل صفحة GitHub فقط عندما تبدو خاصة.",
-  "Each switch has three states: dash = not set (follow a broader rule, or off when none sets it), ticked = on, empty = off for sure. When several rules match a page, each switch comes from the most specific rule that sets it.":
-    "لكل مفتاح تبديل ثلاث حالات: شرطة = غير محدد (يتبع قاعدة أعم، أو يكون معطّلًا إذا لم تحدده أي قاعدة)، علامة = مفعّل، فارغ = معطّل قطعًا. عندما تنطبق عدة قواعد على صفحة، يأخذ كل مفتاح قيمته من أكثر القواعد تحديدًا ممن تحدده.",
-  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive empty. The whole site is sensitive except pages under /public. Leave that second rule at a dash and it follows the site, so /public is sensitive too.":
-    "مثال: قاعدة لـ example.com مع تحديد «حساس»، وقاعدة لـ https://example.com/public مع ترك «حساس» فارغًا. الموقع كله حساس باستثناء الصفحات تحت /public. وإذا تركت القاعدة الثانية على شرطة فإنها تتبع الموقع، فيصبح /public حساسًا أيضًا.",
+  "Each switch has three states, in the order a click goes through them: empty = not set (follow a broader rule, or off when none sets it), ticked = on, cross = off for sure. Only a tick is on. When several rules match a page, each switch comes from the most specific rule that sets it.":
+    "لكل مفتاح تبديل ثلاث حالات، بالترتيب الذي تمر به النقرات: مربع فارغ = غير محدد (يتبع قاعدة أعم، أو يكون معطّلًا إذا لم تحدده أي قاعدة)، علامة = مفعّل، علامة ✕ = معطّل قطعًا. العلامة وحدها تعني مفعّلًا. عندما تنطبق عدة قواعد على صفحة، يأخذ كل مفتاح قيمته من أكثر القواعد تحديدًا ممن تحدده.",
+  "Example: a rule for example.com with Sensitive ticked, and a rule for https://example.com/public with Sensitive crossed. The whole site is sensitive except pages under /public. Leave that second rule's box empty and it follows the site, so /public is sensitive too.":
+    "مثال: قاعدة لـ example.com مع تحديد «حساس»، وقاعدة لـ https://example.com/public مع وضع ✕ على «حساس». الموقع كله حساس باستثناء الصفحات تحت /public. وإذا تركت مربع القاعدة الثانية فارغًا فإنها تتبع الموقع، فيصبح /public حساسًا أيضًا.",
   "Only arxiv.org is scanned automatically. Allow other sites here, or mark them sensitive.":
     "يُفحص arxiv.org وحده تلقائيًا. اسمح هنا بمواقع أخرى، أو ضع عليها علامة «حساس».",
   '"Sensitive" is for sites whose content must not leave this computer (confidential papers, internal documents). On them, the selected text, its paragraph, the section and the page title are sent only to a local model such as Ollama, never to a remote service. With no local model available, the explanation fails instead of falling back to a remote one. Records are still kept in this browser. Add a local model above and tick "Sensitive provider" first.':
@@ -257,7 +257,10 @@ export const pages_ar: Readonly<Record<string, string>> = {
     "ملف Markdown واحد لكل مفهوم مع [[روابط]]، يُكتب في {folder}/ داخل المجلد الذي تختاره. يؤدي التصدير مجددًا إلى تحديث الملاحظات مع الإبقاء على كل ما كتبتَه تحت سطر العلامة.",
   "Draw your concepts and their relations as a map.": "اعرض مفاهيمك وعلاقاتها على هيئة خريطة.",
   Graph: "المخطط",
-  "Dash: inherit; ticked: on; empty: off": "شرطة: يرث؛ علامة: مفعّل؛ فارغ: معطّل",
+  "Not set: follows a broader rule, or off when none sets it. Click to turn on.":
+    "غير محدد: يتبع قاعدة أعم، أو معطّل إذا لم تحدده أي قاعدة. انقر للتفعيل.",
+  "On. Click to turn off for sure.": "مفعّل. انقر مرة أخرى للتعطيل قطعًا.",
+  "Off for sure. Click to leave it not set.": "معطّل قطعًا. انقر مرة أخرى لتركه غير محدد.",
   "Leave sensitive sources out of backups and exports": "استبعاد المصادر الحساسة من النسخ الاحتياطية والتصدير",
   'Plain http is only allowed for this computer (127.0.0.1 / localhost) and for servers on your own network (192.168.x.x, 10.x.x.x, name.local, Tailscale); every other address must use https. A server on your own network still counts as remote. A local model (127.0.0.1 / localhost) ticked "Sensitive provider" is the one used for sensitive sources; they never use any other model.':
     "يُسمح بـ http العادي لهذا الحاسوب فقط (127.0.0.1 / localhost) وللخوادم على شبكتك الخاصة (192.168.x.x وَ 10.x.x.x وَ name.local وَ Tailscale)؛ ويجب أن يستخدم كل عنوان آخر https. ويظل الخادم على شبكتك الخاصة يُعدّ بعيدًا. أما النموذج المحلي (127.0.0.1 / localhost) الذي حدّدتَ له «مزوّد حساس» فهو المستخدم للمصادر الحساسة؛ ولا تستخدم أي نموذج آخر.",
@@ -384,6 +387,9 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "+ Regional research sites": "+ مواقع بحثية إقليمية",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "المواقع البحثية الإقليمية: CNKI وJ-STAGE وCiNii وKCI وSciELO وRedalyc وHAL، وتُفحص هي أيضًا تلقائيًا.",
+  "+ Docs, Wikipedia and forums": "+ التوثيق وويكيبيديا والمنتديات",
+  "Docs, Wikipedia and forums: MDN, the Python and PyTorch docs, Read the Docs, Wikipedia, Stack Overflow and Stack Exchange, Hacker News and a few Discourse forums, also scanned automatically. A name you looked up by selecting it in code (Promise, no_grad) is underlined only where it is written the same way, not as an ordinary word with other capitals or spacing.":
+    "التوثيق وويكيبيديا والمنتديات: MDN وتوثيق Python وPyTorch وRead the Docs وويكيبيديا وStack Overflow وStack Exchange وHacker News وبعض منتديات Discourse، وتُفحص هي أيضًا تلقائيًا. الاسم الذي بحثت عنه بتحديده داخل الشيفرة (Promise وno_grad) لا يُسطَّر إلا حيث يُكتب بالطريقة نفسها، لا ككلمة عادية بأحرف كبيرة أو فواصل مختلفة.",
   "Such a backup does not remember which sources were sensitive either: mark them again after restoring. Site rules are not in backups.":
     "لا تتذكر هذه النسخة الاحتياطية أيضًا المصادر التي كانت حساسة: ضع عليها العلامة من جديد بعد الاستعادة. قواعد المواقع ليست في النسخ الاحتياطية.",
   "Confirm this relation": "تأكيد هذه العلاقة",

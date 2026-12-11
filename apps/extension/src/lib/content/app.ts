@@ -6,6 +6,7 @@ import {
   contextForRange,
   extractPage,
   inCodeBlock,
+  selectionInCode,
   proseText,
   rangeFor,
   type ExtractedPage,
@@ -622,6 +623,8 @@ export class ContentApp {
       ...(opts.conceptId ? { conceptId: opts.conceptId } : {}),
       ...(opts.modelId ? { modelId: opts.modelId } : {}),
       ...(pick ? { formula: pick.request } : {}),
+      // Captions are speech, never code.
+      ...(!pick && !live && selectionInCode(range) ? { inCode: true } : {}),
       ...this.privacyFields(source.source_id),
     };
     const formulaView: FormulaView | undefined = pick
@@ -747,7 +750,7 @@ export class ContentApp {
       case "error":
         s.finished = true;
         if (m.code === "needs_choice") s.card.choose();
-        else s.card.error(m.code, m.retryAfterMs);
+        else s.card.error(m.code, m.retryAfterMs, m.modelId);
         break;
     }
   }
