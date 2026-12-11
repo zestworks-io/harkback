@@ -31,7 +31,7 @@ Select up to 200 characters, then use any of these:
 | `Alt+Shift+E`                       | Works on the current selection. You can rebind it at `chrome://extensions/shortcuts` (`edge://extensions/shortcuts` in Edge). |
 | Right-click → **Harkback: Explain** | The same as the shortcut.                                                                                                     |
 
-The card shows the answer as it is written. While it is being written, **Stop** ends it. If the request fails, the card offers **Try again** and, when you have several models configured, **Try with…** for each of the others.
+The card shows the answer as it is written. While it is being written, **Stop** ends it. If the request fails, the card offers **Try again** and, when you have several models configured, **Try with…** for each of the others. The model that just failed is not offered again, and two models with the same name are told apart by a number.
 
 Each answer carries a tag:
 
@@ -90,6 +90,7 @@ Code samples (blocks of code set apart from the text) are left alone: a term tha
 - Accents on Latin letters are ignored; there is no stemming except for English plurals.
 - An abbreviation matches its full name when the name has at least three words. Two different full names for the same abbreviation in one field stay separate concepts.
 - Chinese names, and Japanese names written only in kanji, of three or more characters are underlined wherever they appear. A two-character name is underlined only where it is a word of its own on the page; a one-character name never is. Names with kana or Hangul need two characters. Simplified and Traditional spellings of the common technical characters are one term (`神經網絡` and `神经网络`).
+- A name you look up by selecting it inside code, in a sentence's inline code or in a code sample, is a name in code: it is underlined only where it is written exactly the same way, with the same capitals and separators. `Promise` is then not underlined in "I promise", and `no_grad` is not underlined in "no grad" or "no-grad"; both are still underlined in `Promise.all` and `torch.no_grad`. A name in code matches no plural or other form, nothing inside a longer identifier (`PromiseLike`), and nothing misheard in automatic captions. Names that only code writes are treated the same way even when looked up in prose: names with an underscore (`__init__`), a `::` path, a dotted path of three names (`torch.nn.functional`), call parentheses (`map()`) or lower camel case (`useState`). Product names with one dot, such as `Node.js`, are ordinary names. A word selected in a code comment counts as prose.
 - In Arabic, vowel marks, the stretching line and the alef, ya and ta marbuta spellings are ignored, and Arabic-Indic and Persian digits match ASCII digits. A name is underlined with the one-letter and article prefixes (`و`, `ب`, `ل`, `ك`, `ف`, `ال`, `بال`, `وال`) and the common plural and pronoun endings, but not inside a longer word.
 
 A term you select in another language joins the concept you already have when the model's card names it, so "注意力机制" and "attention mechanism" end up as one concept. When the model knows the term's name in your explanation language, it appears under **Suggested names** on the concept page. It is only recognised on pages once you **Accept** it, and a name you **Reject** is not suggested again. On a concept page you can also **add an alias**, **merge** two concepts that are the same, **remove** a wrong relation, or **mute** the concept. Relations the model was unsure about are listed apart under **Possible relations**: they are not used until you confirm one with ✓, and × removes it. Adding an alias that already belongs to another concept is refused; merge instead. **Split…** fixes a look-up that joined the wrong concept: tick the look-ups and names that belong elsewhere and name the new concept, and they move there, with the relations and suggested names found while explaining them. A merge is undone the same way, by moving the merged concept's own name. If the two would still share a name the split is refused, because they would join again at once; if the new name already belongs to another concept, they join that one.
@@ -186,7 +187,7 @@ If you highlight terms in Zotero's PDF reader, Harkback can take them in, so the
 Under _Sites_ in settings, each rule has a pattern and three switches, plus an optional model:
 
 - **Pattern** – a domain (`example.com`, which covers subdomains) or a URL prefix (`https://example.com/docs`, which matches that path and below).
-- **Auto-scan**, **Sensitive**, **Disabled** – each has three states. Click a box to cycle: dash (not set: follow a broader rule, or off when no rule sets it), ticked (on), empty (off for sure, even if a broader rule turns it on).
+- **Auto-scan**, **Sensitive**, **Disabled** – each has three states. Click a box (or press Space on it) to cycle: an empty box (not set: follow a broader rule, or off when no rule sets it), a tick (on), a cross (off for sure, even if a broader rule turns it on). Only a tick means on. Pointing at a box says which state it is in, and screen readers announce a box that is not set as partly checked.
 - **Model** – use this model on matching pages instead of the default.
 
 When several rules match a page, each setting comes from the **most specific** rule that sets it: a URL prefix beats a domain, and a longer pattern beats a shorter one. So you can mark a whole site sensitive and switch that off for one public path, or the other way round.
@@ -196,15 +197,17 @@ For example, with these two rules:
 | Pattern                      | Sensitive              |
 | ---------------------------- | ---------------------- |
 | `example.com`                | ticked                 |
-| `https://example.com/public` | empty (explicitly off) |
+| `https://example.com/public` | cross (explicitly off) |
 
-every page on `example.com` is sensitive except those under `/public`. If the second rule's box is left at a dash instead, it does not say anything about sensitivity, so `/public` follows the site and is sensitive too. A dash with no broader rule behind it means off, the same result as an empty box; the difference only shows when another rule also matches. A rule that says a site is _not_ sensitive settles it for the pages of that site, except a page that says it is private (see [Pages that look private](#pages-that-look-private)): that one still asks you once. A page you answered with _Local only_ stays sensitive under such a rule.
+every page on `example.com` is sensitive except those under `/public`. If the second rule's box is left empty instead, it does not say anything about sensitivity, so `/public` follows the site and is sensitive too. An empty box with no broader rule behind it means off, the same result as a cross; the difference only shows when another rule also matches. A rule that says a site is _not_ sensitive settles it for the pages of that site, except a page that says it is private (see [Pages that look private](#pages-that-look-private)): that one still asks you once. A page you answered with _Local only_ stays sensitive under such a rule.
 
 A rule saved with _Remember for this site_ while the settings page is open appears in the list at once, and _Save changes_ keeps it along with your edits.
 
 **Suggested research sites.** The _Suggested research sites_ button under the rules adds auto-scan rules for bioRxiv, medRxiv, PubMed, SSRN, OpenReview and ACL Anthology. It skips sites you already have a rule for and leaves those rules unchanged. Press _Save changes_ and the browser asks for site access once for all of them. PubMed pages hold abstracts, not full text, so there is little to scan there beyond the abstract. If you deny the access prompt, the rules are still saved but automatic scanning does not run.
 
 **Regional research sites.** The _Regional research sites_ button works the same way for CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL. It was tried on articles at J-STAGE, SciELO, KCI, Redalyc and CiNii, where terms can be selected and explained and the lookup is recorded; a page with a DOI is one source by that DOI, and the others by their address. CNKI articles are mostly behind a login and HAL asks the browser to pass a check first, so those pages work only once you are through them.
+
+**Docs, Wikipedia and forums.** The _+ Docs, Wikipedia and forums_ button works the same way for MDN, the Python and PyTorch documentation, Read the Docs, Wikipedia, Stack Overflow and the other Stack Exchange sites (including MathOverflow, Super User, Server Fault and Ask Ubuntu), Hacker News, and the Discourse forums of Discourse, Python and Hugging Face. On these pages a name looked up inside code is matched as written (see [Concepts and spellings](#concepts-and-spellings)).
 
 ## YouTube captions
 
