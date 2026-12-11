@@ -474,4 +474,5 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "Finding them happens on your computer: no page text is sent anywhere unless you press Explain or Scan. Your browser will then ask you to allow Harkback on this site.":
     "查找這些術語只在你的電腦上進行。除非你按「解釋」或「掃描」，頁面文字不會傳送到任何地方。接下來瀏覽器會請你允許 Harkback 存取這個網站。",
   "Not now": "以後再說",
+  "Explain a figure": "解釋圖表",
 };

@@ -94,4 +94,17 @@ export const ui_ptBR: Readonly<Record<StringKey, string>> = {
   siteHintsOff: "Avisos de reencontro neste site: desativados",
   siteTurnOn: "Ativar",
   previewCovered: "Apenas os primeiros {n} de {total} caracteres foram analisados, então os termos mais adiante na página não aparecem.",
+  figureMenu: "Explicar uma figura",
+  figureHint: "Arraste um retângulo sobre a figura · Esc para cancelar",
+  figureReading: "Lendo a figura…",
+  figureMore: "mais",
+  figureHowToRead: "Como ler",
+  figureText: "Texto lido da figura",
+  figureLocal: "O texto da figura foi lido neste dispositivo; a imagem não foi enviada.",
+  figureNotRecorded: "Explicações de figuras não são salvas.",
+  figurePickAnother: "Outra figura",
+  figureNothing: "Nada legível foi encontrado no retângulo: a figura não tem texto nem legenda.",
+  figureNoPermission:
+    "O navegador não deixou o Harkback ver esta aba. Inicie “Explicar uma figura” pelo menu de contexto ou com Alt+Shift+F.",
+  figureFailed: "Não foi possível ler a figura. Tente de novo ou desenhe um retângulo maior.",
 };

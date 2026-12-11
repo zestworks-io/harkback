@@ -95,4 +95,17 @@ export const ui_fr: Readonly<Record<StringKey, string>> = {
   siteTurnOn: "Activer",
   previewCovered:
     "Seuls les {n} premiers caractères sur {total} ont été analysés ; les termes situés plus loin dans la page manquent donc.",
+  figureMenu: "Expliquer une figure",
+  figureHint: "Tracez un cadre sur la figure · Échap pour annuler",
+  figureReading: "Lecture de la figure…",
+  figureMore: "plus",
+  figureHowToRead: "Comment la lire",
+  figureText: "Texte lu dans la figure",
+  figureLocal: "Le texte de la figure a été lu sur cet appareil ; l'image n'a pas été envoyée.",
+  figureNotRecorded: "Les explications de figures ne sont pas enregistrées.",
+  figurePickAnother: "Autre figure",
+  figureNothing: "Rien de lisible dans le cadre : pas de texte dans la figure et pas de légende.",
+  figureNoPermission:
+    "Le navigateur n'a pas laissé Harkback voir cet onglet. Lancez « Expliquer une figure » depuis le menu contextuel ou avec Alt+Shift+F.",
+  figureFailed: "La figure n'a pas pu être lue. Réessayez ou tracez un cadre plus grand.",
 };

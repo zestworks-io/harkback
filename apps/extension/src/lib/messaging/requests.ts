@@ -15,7 +15,8 @@ import {
   type State,
 } from "@harkback/core";
 import { CARD_LIMITS, CONSENT_SCOPES, parseEvent, type HarkEvent } from "@harkback/spec";
-import type { PageInfo, PrivacyFields, Request, ResponseMap } from "./messages";
+import type { FigureBox, PageInfo, PrivacyFields, Request, ResponseMap } from "./messages";
+import { figureBox } from "../ocr/figure";
 import { reunionCards } from "../records/reunion-cards";
 import type { SenderInfo } from "./sender-auth";
 import type { Settings } from "../storage/settings";
@@ -87,6 +88,8 @@ export interface RequestDeps {
   openSiteAccess(site: string, tabId: number | undefined): Promise<void>;
   /** Tells the open pages of `site` that it was just turned on. */
   notifySiteAccess(site: string): Promise<void>;
+  /** Takes a picture of what tab `tabId` shows and reads the text in `box` on this device; the picture is never sent anywhere. */
+  captureFigure(tabId: number, box: FigureBox, dpr: number): Promise<ResponseMap["figure-capture"]>;
   now(): number;
 }
 
@@ -457,5 +460,12 @@ export async function handleRequest(deps: RequestDeps, msg: Request, sender: Sen
     case "settings-changed":
       await deps.syncContentScripts();
       return { ok: true };
+    case "figure-capture": {
+      // Only a page in a tab: the reader draws its figures from the PDF itself, and a disabled site sends nothing.
+      const valid = figureBox(msg.box, msg.dpr);
+      if (sender.tab?.id === undefined || sender.reader || !valid) return { ok: false, code: "ocr_failed" };
+      if (effectiveRule((await deps.loadSettings()).sites, sender.url ?? "").disabled) return { ok: false, code: "ocr_failed" };
+      return deps.captureFigure(sender.tab.id, valid.box, valid.dpr);
+    }
   }
 }

@@ -25,6 +25,7 @@ function setup(settings: unknown = {}) {
   const explained: string[] = [];
   const saved: Settings[] = [];
   const previewed: unknown[] = [];
+  const captured: { tabId: number; box: unknown; dpr: number }[] = [];
   const deps: RequestDeps = {
     loadSettings: async () => withDefaults({ reunion: { minGapDays: 0 }, ...(settings as object) }),
     getState: async () => w.state(),
@@ -59,9 +60,29 @@ function setup(settings: unknown = {}) {
     hasOrigin: async (pattern: string) => granted.has(pattern),
     openSiteAccess: async (site: string, tabId: number | undefined) => void opened.push({ site, tabId }),
     notifySiteAccess: async (site: string) => void notified.push(site),
+    captureFigure: async (tabId, box, dpr) => {
+      captured.push({ tabId, box, dpr });
+      return { ok: true as const, crop: "data:image/png;base64,", lines: [], confidence: 0, caption: "" };
+    },
     now: () => NOW + DAY,
   };
-  return { deps, written, imported, calls, checked, explained, saved, previewed, conceptId, encounterId, w, granted, opened, notified };
+  return {
+    deps,
+    captured,
+    written,
+    imported,
+    calls,
+    checked,
+    explained,
+    saved,
+    previewed,
+    conceptId,
+    encounterId,
+    w,
+    granted,
+    opened,
+    notified,
+  };
 }
 
 const page = { url: "https://arxiv.org/abs/2", tab: { id: 1, incognito: false } };
@@ -801,5 +822,29 @@ describe("splitting a concept", () => {
       await handleRequest(deps, { type: "split-concept", conceptId, encounterIds: ["nope"], names: [], newName: "X" }, extensionPage),
     ).toEqual({ ok: false });
     expect(written).toEqual([]);
+  });
+});
+
+describe("figure-capture", () => {
+  const box = { x: 10, y: 20, width: 300, height: 200 };
+
+  it("reads the box of a page's own tab", async () => {
+    const { deps, captured } = setup();
+    expect(await handleRequest(deps, { type: "figure-capture", box, dpr: 2 }, page)).toMatchObject({ ok: true });
+    expect(captured).toEqual([{ tabId: 1, box, dpr: 2 }]);
+  });
+
+  it("refuses the reader, a disabled site and a box that is not one", async () => {
+    const { deps, captured } = setup({ sites: [{ pattern: "off.example.com", disabled: true }] });
+    const failed = { ok: false, code: "ocr_failed" };
+    expect(await handleRequest(deps, { type: "figure-capture", box, dpr: 1 }, { ...page, reader: true })).toEqual(failed);
+    expect(await handleRequest(deps, { type: "figure-capture", box, dpr: 1 }, { ...page, url: "https://off.example.com/x" })).toEqual(
+      failed,
+    );
+    expect(await handleRequest(deps, { type: "figure-capture", box: { ...box, width: 0 }, dpr: 1 }, page)).toEqual(failed);
+    expect(await handleRequest(deps, { type: "figure-capture", box: { ...box, x: Number.NaN }, dpr: 1 }, page)).toEqual(failed);
+    expect(await handleRequest(deps, { type: "figure-capture", box, dpr: "2" as unknown as number }, page)).toEqual(failed);
+    expect(await handleRequest(deps, { type: "figure-capture", box, dpr: 1 }, { url: page.url })).toEqual(failed);
+    expect(captured).toEqual([]);
   });
 });

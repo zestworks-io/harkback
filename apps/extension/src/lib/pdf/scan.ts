@@ -1,5 +1,6 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import { fromOcr } from "../ocr/convert";
+import type { OcrLine } from "../ocr/convert";
 import type { Engine } from "../ocr/engine";
 import { getPage, putPage, type OcrPage } from "../ocr/store";
 
@@ -40,6 +41,8 @@ export interface Scanner {
    * the page is left alone and the answer is undefined. Null means OCR could not read it.
    */
   read(page: PDFPageProxy, wanted?: () => boolean): Promise<OcrPage | null | undefined>;
+  /** Reads a picture (a figure drawn from the document) with the same engine, in turn with the pages; null when OCR cannot run. */
+  recognize(image: HTMLCanvasElement): Promise<OcrLine[] | null>;
   stop(): Promise<void>;
 }
 
@@ -69,6 +72,12 @@ export function createScanner(deps: ScanDeps): Scanner {
   let queue: Promise<unknown> = Promise.resolve();
   const engineOnce = () => (engine ??= within(deps.start(), START_TIMEOUT_MS).catch(() => null));
 
+  const inTurn = <T>(run: () => Promise<T>): Promise<T> => {
+    const next = queue.then(run, run);
+    queue = next.catch(() => undefined);
+    return next;
+  };
+
   return {
     read(page, wanted) {
       const run = async (): Promise<OcrPage | null | undefined> => {
@@ -92,9 +101,13 @@ export function createScanner(deps: ScanDeps): Scanner {
         await putPage(deps.doc, page.pageNumber, deps.languages, result).catch(() => undefined);
         return result;
       };
-      const next = queue.then(run, run);
-      queue = next.catch(() => undefined);
-      return next;
+      return inTurn(run);
+    },
+    recognize(image) {
+      return inTurn(async () => {
+        const e = await engineOnce();
+        return e ? within(e.recognize(image), PAGE_TIMEOUT_MS).catch(() => null) : null;
+      });
     },
     async stop() {
       const e = await engine;

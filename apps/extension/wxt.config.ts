@@ -141,6 +141,10 @@ export default defineConfig({
         suggested_key: { default: "Alt+Shift+P" },
         description: "Preview the concepts on this page",
       },
+      "explain-figure": {
+        suggested_key: { default: "Alt+Shift+F" },
+        description: "Explain a figure: drag a box over it",
+      },
     },
   }),
 });

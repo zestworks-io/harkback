@@ -92,6 +92,18 @@ const zh = {
   siteHintsOff: "本站重逢提示：未开启",
   siteTurnOn: "开启",
   previewCovered: "只扫描了页面开头的 {n} 个字符（共 {total} 个），后面的术语不在其中。",
+  figureMenu: "解释图表",
+  figureHint: "拖动框选图表 · 按 Esc 取消",
+  figureReading: "正在读取图表…",
+  figureMore: "展开",
+  figureHowToRead: "怎么看",
+  figureText: "从图中读到的文字",
+  figureLocal: "图中文字在本机读取，图片本身没有发送。",
+  figureNotRecorded: "图表的解释不会保存。",
+  figurePickAnother: "换一张图",
+  figureNothing: "框里没有可读的内容：没有文字，也没有图注。",
+  figureNoPermission: "浏览器不允许 Harkback 查看此页。请从右键菜单或用 Alt+Shift+F 启动。",
+  figureFailed: "无法读取这张图。请重试，或框选更大的区域。",
 } as const;
 
 export type StringKey = keyof typeof zh;
@@ -187,6 +199,18 @@ const en: Record<StringKey, string> = {
   siteHintsOff: "Reunion hints on this site: Off",
   siteTurnOn: "Turn on",
   previewCovered: "Only the first {n} of {total} characters were scanned, so terms later in the page are missing.",
+  figureMenu: "Explain a figure",
+  figureHint: "Drag a box over the figure · Esc to cancel",
+  figureReading: "Reading the figure…",
+  figureMore: "more",
+  figureHowToRead: "How to read it",
+  figureText: "Text read from the figure",
+  figureLocal: "Read from the figure's text on this device; the picture was not sent.",
+  figureNotRecorded: "Figure explanations are not saved.",
+  figurePickAnother: "Another figure",
+  figureNothing: "Nothing readable in the box: no text and no caption.",
+  figureNoPermission: "The browser did not let Harkback see this tab. Start from the right-click menu or with Alt+Shift+F.",
+  figureFailed: "The figure could not be read. Try again, or draw a larger box.",
 };
 
 const TABLE: Partial<Record<Lang, Readonly<Partial<Record<StringKey, string>>>>> = { zh, en };

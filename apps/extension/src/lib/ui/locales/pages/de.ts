@@ -492,4 +492,5 @@ export const pages_de: Readonly<Record<string, string>> = {
   "Finding them happens on your computer: no page text is sent anywhere unless you press Explain or Scan. Your browser will then ask you to allow Harkback on this site.":
     "Das Finden geschieht auf deinem Computer: Kein Seitentext wird gesendet, außer du drückst Erklären oder Scannen. Danach fragt dein Browser, ob Harkback auf dieser Website erlaubt sein soll.",
   "Not now": "Jetzt nicht",
+  "Explain a figure": "Abbildung erklären",
 };

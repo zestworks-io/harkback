@@ -92,4 +92,17 @@ export const ui_ar: Readonly<Record<StringKey, string>> = {
   siteTurnOn: "تفعيل",
   previewCovered:
     "لم يُفحص سوى أول {n#one=حرف واحد|two=حرفين|few=# أحرف|many=# حرفًا|other=# حرف} من أصل {total}، لذا فالمصطلحات الواردة لاحقًا في الصفحة غير مشمولة.",
+  figureMenu: "شرح شكل",
+  figureHint: "اسحب مربعًا فوق الشكل · Esc للإلغاء",
+  figureReading: "جارٍ قراءة الشكل…",
+  figureMore: "المزيد",
+  figureHowToRead: "كيف تقرؤه",
+  figureText: "النص المقروء من الشكل",
+  figureLocal: "قُرئ نص الشكل على هذا الجهاز؛ ولم تُرسل الصورة.",
+  figureNotRecorded: "لا تُحفظ شروح الأشكال.",
+  figurePickAnother: "شكل آخر",
+  figureNothing: "لم يُعثر على شيء مقروء في المربع: لا نص في الشكل ولا تعليق.",
+  figureNoPermission:
+    "لم يسمح المتصفح لـ Harkback برؤية هذه العلامة. ابدأ «شرح شكل» من قائمة النقر بزر الماوس الأيمن أو باستخدام Alt+Shift+F.",
+  figureFailed: "تعذّرت قراءة الشكل. حاول مرة أخرى أو ارسم مربعًا أكبر.",
 };

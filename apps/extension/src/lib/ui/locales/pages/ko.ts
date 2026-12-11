@@ -482,4 +482,5 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "Finding them happens on your computer: no page text is sent anywhere unless you press Explain or Scan. Your browser will then ask you to allow Harkback on this site.":
     "용어 찾기는 내 컴퓨터에서 이루어집니다. '설명'이나 '스캔'을 누르지 않는 한 페이지 텍스트는 어디로도 전송되지 않습니다. 이어서 브라우저가 이 사이트에서 Harkback을 허용할지 묻습니다.",
   "Not now": "나중에",
+  "Explain a figure": "그림 설명",
 };

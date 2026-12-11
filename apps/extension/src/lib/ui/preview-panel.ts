@@ -15,6 +15,8 @@ export interface PreviewHandlers {
   onClose(): void;
   /** Open the readable view of a document whose editor cannot be read; absent when the page has none. */
   onOpenReadable?(): void;
+  /** Close the panel and pick a figure to explain. */
+  onFigure?(): void;
 }
 
 const GROUPS: { status: PreviewStatus; title: StringKey }[] = [
@@ -44,7 +46,19 @@ export class PreviewPanel {
       "div",
       { className: "hb-card hb-preview", "data-hb": "preview", role: "dialog", dir: dirOf(lang), lang: htmlLang(lang) },
       close,
-      h("div", { className: "hb-head" }, h("strong", {}, t(lang, "previewTitle")), this.site),
+      h(
+        "div",
+        { className: "hb-head" },
+        h("strong", {}, t(lang, "previewTitle")),
+        this.site,
+        handlers.onFigure
+          ? h(
+              "button",
+              { type: "button", className: "hb-link hb-fig-link", "data-hb": "preview-figure", onclick: () => handlers.onFigure?.() },
+              t(lang, "figureMenu"),
+            )
+          : null,
+      ),
       h("div", { className: "hb-scroll" }, this.body),
       h("div", { className: "hb-compose" }, this.footer),
     );

@@ -91,4 +91,17 @@ export const ui_ko: Readonly<Record<StringKey, string>> = {
   siteHintsOff: "이 사이트의 재회 힌트: 꺼짐",
   siteTurnOn: "켜기",
   previewCovered: "전체 {total}자 중 앞부분 {n}자만 스캔했으므로 페이지 뒤쪽의 용어는 빠져 있습니다.",
+  figureMenu: "그림 설명",
+  figureHint: "그림 위로 드래그해 상자를 그리세요 · Esc로 취소",
+  figureReading: "그림을 읽는 중…",
+  figureMore: "더 보기",
+  figureHowToRead: "읽는 법",
+  figureText: "그림에서 읽은 텍스트",
+  figureLocal: "그림의 텍스트는 이 기기에서 읽었고, 그림 자체는 전송하지 않았습니다.",
+  figureNotRecorded: "그림 설명은 저장되지 않습니다.",
+  figurePickAnother: "다른 그림",
+  figureNothing: "상자 안에서 읽을 수 있는 내용을 찾지 못했습니다: 그림에 텍스트가 없고 캡션도 없습니다.",
+  figureNoPermission:
+    "브라우저가 Harkback에 이 탭을 보도록 허용하지 않았습니다. 오른쪽 클릭 메뉴나 Alt+Shift+F로 “그림 설명”을 시작하세요.",
+  figureFailed: "그림을 읽지 못했습니다. 다시 시도하거나 더 큰 상자를 그리세요.",
 };

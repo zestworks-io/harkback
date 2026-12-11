@@ -5,11 +5,12 @@ import { dirOf, htmlLang } from "./languages";
 import { renderMarkdown } from "./markdown";
 import type { ErrorCode } from "../messaging/messages";
 import type { Choice } from "../source/privacy-gate";
-import { errorText, t, type Lang } from "./strings";
+import { errorText, t, type Lang, type StringKey } from "./strings";
 import { formulaBody, type FormulaView } from "./formula-view";
-import type { FormulaResult } from "@harkback/core";
+import { figureBody, figureHead, type FigureView } from "./figure-view";
+import type { FigureResult, FormulaResult } from "@harkback/core";
 
-export type { FormulaView };
+export type { FigureView, FormulaView };
 
 export type CardAction = "marked_understood" | "marked_confused";
 
@@ -81,6 +82,7 @@ export class ExplainCard {
   private hasText = false;
   private closed = false;
   private formula: FormulaView | null = null;
+  private figure: FigureView | null = null;
   /** Under a formula's streamed gist: its symbol rows come only with the whole reply, so the card says they are on the way. */
   private symbolsPending: HTMLElement | null = null;
 
@@ -132,28 +134,73 @@ export class ExplainCard {
 
   /** A formula's explanation, which replaces whatever was streamed. */
   setFormula(view: FormulaView, result: FormulaResult): void {
-    this.hasText = true;
     this.formula = view;
     this.endSymbolsPending();
+    this.meta.replaceChildren();
+    this.written(formulaBody(this.lang, view, result));
+  }
+
+  /** The whole of a formula's or a figure's explanation, in place of what was streamed. */
+  private written(body: HTMLElement[]): void {
+    this.hasText = true;
     this.footer.querySelector('[data-hb="stop"]')?.remove();
     this.body.classList.remove("hb-loading");
-    const body = formulaBody(this.lang, view, result);
-    this.meta.replaceChildren();
     this.body.replaceChildren(...body);
   }
 
-  /** A formula's card once it is written: nothing was recorded, so it offers only what it can do here. */
+  /**
+   * A formula's or a figure's card once it is written: nothing was recorded, so it offers only what it can do here. A figure's
+   * card also says that its picture stayed on this device.
+   */
   formulaDone(sensitiveSource: boolean): void {
-    this.note.textContent = t(this.lang, sensitiveSource ? "sensitiveSource" : "formulaNotRecorded");
-    if (sensitiveSource) this.note.append(" ", t(this.lang, "formulaNotRecorded"));
+    const figure = this.figure;
+    const notes: StringKey[] = [
+      ...(sensitiveSource ? (["sensitiveSource"] as const) : []),
+      ...(figure ? (["figureLocal", "figureNotRecorded"] as const) : (["formulaNotRecorded"] as const)),
+    ];
+    this.note.textContent = notes.map((k) => t(this.lang, k)).join(" ");
     const button = (hb: string, label: string, onclick: () => void, className = "hb-quiet") =>
       h("button", { type: "button", className, "data-hb": hb, onclick }, label);
     const whole = this.formula?.onExplainWhole;
+    // A figure's three actions share one row, as compact as Ask more.
+    this.footer.classList.toggle("hb-fig-acts", !!figure);
     this.footer.replaceChildren(
-      ...(whole ? [button("explain-whole", t(this.lang, "formulaExplainWhole"), whole, "hb-primary")] : []),
+      ...(figure ? [this.pickAnother()] : whole ? [button("explain-whole", t(this.lang, "formulaExplainWhole"), whole, "hb-primary")] : []),
       h("span", { className: "hb-spacer" }),
       ...(this.compose.childElementCount > 0 ? [] : [button("followup-open", t(this.lang, "followUp"), () => this.openFollowUp())]),
       button("reexplain", t(this.lang, "reexplain"), () => this.handlers.onReexplain?.()),
+    );
+  }
+
+  /** A figure's card: the figure and its caption show at once, above what is written about it. */
+  showFigure(view: FigureView): void {
+    this.figure = view;
+    this.body.before(figureHead(this.lang, view));
+  }
+
+  /** What is going on before anything is written, such as the figure being read. */
+  status(key: StringKey): void {
+    this.body.textContent = t(this.lang, key);
+  }
+
+  /** A figure's explanation, which replaces whatever was streamed. */
+  setFigure(result: FigureResult): void {
+    if (this.figure) this.written(figureBody(this.lang, this.figure, result));
+  }
+
+  /** A figure that could not be explained: nothing readable in the box, or no way to read it. Nothing was sent. */
+  figureProblem(key: StringKey): void {
+    this.body.classList.remove("hb-loading");
+    this.body.replaceChildren(h("div", { "data-hb": "figure-problem" }, t(this.lang, key)));
+    this.footer.replaceChildren(this.pickAnother());
+  }
+
+  private pickAnother(): HTMLButtonElement {
+    const pick = () => this.figure?.onPickAnother();
+    return h(
+      "button",
+      { type: "button", className: "hb-primary", "data-hb": "figure-again", onclick: pick },
+      t(this.lang, "figurePickAnother"),
     );
   }
 

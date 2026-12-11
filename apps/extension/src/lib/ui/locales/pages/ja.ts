@@ -485,4 +485,5 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "Finding them happens on your computer: no page text is sent anywhere unless you press Explain or Scan. Your browser will then ask you to allow Harkback on this site.":
     "用語の検出はお使いのコンピューター上で行われます。「解説」か「スキャン」を押さない限り、ページの文章はどこにも送信されません。このあとブラウザが、このサイトで Harkback を許可するか尋ねます。",
   "Not now": "今はしない",
+  "Explain a figure": "図を解説",
 };

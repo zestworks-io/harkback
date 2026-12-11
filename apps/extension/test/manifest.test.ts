@@ -20,12 +20,17 @@ describe.skipIf(!enabled)("production manifest", () => {
     expect(manifest.content_scripts).toEqual([expect.objectContaining({ matches: ["https://arxiv.org/*"] })]);
     expect(manifest.commands["explain-selection"].suggested_key.default).toBe("Alt+Shift+E");
     expect(manifest.commands["preview-page"].suggested_key.default).toBe("Alt+Shift+P");
+    expect(manifest.commands["explain-figure"].suggested_key.default).toBe("Alt+Shift+F");
+    expect(manifest.permissions).toContain("activeTab");
   });
 
-  it("keeps the schema library out of the script injected into web pages", () => {
+  it("keeps the schema library and OCR out of the script injected into web pages", () => {
     const file = join(out, "content-scripts/content.js");
-    expect(readFileSync(file, "utf8")).not.toContain("ZodError");
-    expect(statSync(file).size).toBeLessThan(170_000);
+    const code = readFileSync(file, "utf8");
+    expect(code).not.toContain("ZodError");
+    // Figures are read in the offscreen document; the page only draws the box and the card.
+    expect(code).not.toMatch(/tesseract|createWorker|traineddata/i);
+    expect(statSync(file).size).toBeLessThan(172_000);
   });
 
   it("carries no address of a script hosted elsewhere (Manifest V3 forbids remote code)", () => {

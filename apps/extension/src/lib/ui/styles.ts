@@ -67,6 +67,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--hb-accent);
 .hb-formula { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--hb-subtle); text-align: center; overflow-x: auto; font-size: 16px; }
 .hb-formula math { font-size: 1.05em; }
 .hb-formula .hb-hl { background: var(--hb-accent-soft); color: var(--hb-accent); border-radius: 3px; }
+.hb-fig { margin-bottom: 10px; }
+.hb-fig canvas { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; cursor: zoom-in; border: 1px solid var(--hb-border); border-radius: 6px; }
+.hb-fig-big canvas { max-height: none; cursor: zoom-out; }
+.hb-fig-acts button { padding-inline: 6px; }
+.hb-fig-cap, .hb-fig-read, .hb-fig-h { margin: 8px 0 0; color: var(--hb-muted); font-size: 12.5px; }
+.hb-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-fig-read pre { max-height: 160px; white-space: pre-wrap; }
+.hb-fig-link { display: block; }
+.hb-pick { position: fixed; inset: 0; cursor: crosshair; background: #0004; touch-action: none; }
+.hb-dragging { background: none; }
+.hb-pick > div { position: fixed; pointer-events: none; }
+.hb-pick-box { border: 2px solid #fff; box-shadow: 0 0 0 100vmax #0004; }
+.hb-pick-box[hidden] { display: none; }
+.hb-pick-hint { top: 16px; inset-inline: 0; width: fit-content; margin: auto; padding: 6px 14px; border-radius: 99px; background: #18181b; color: #fff; font: 13px system-ui, sans-serif; }
 .hb-warn { margin: 0 0 8px; color: var(--hb-external); font-size: 12.5px; }
 .hb-gist { margin: 0 0 8px; }
 .hb-pending { margin: 8px 0 0; color: var(--hb-muted); font-size: 13px; animation: hb-pulse 1.4s ease-in-out infinite; }

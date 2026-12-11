@@ -94,4 +94,17 @@ export const ui_ja: Readonly<Record<StringKey, string>> = {
   siteHintsOff: "このサイトの再会ヒント：オフ",
   siteTurnOn: "オンにする",
   previewCovered: "先頭の {n} 文字（全 {total} 文字）だけをスキャンしたため、ページ後半の用語は含まれていません。",
+  figureMenu: "図を解説",
+  figureHint: "図をドラッグで囲んでください · Esc でキャンセル",
+  figureReading: "図を読み取っています…",
+  figureMore: "もっと見る",
+  figureHowToRead: "読み方",
+  figureText: "図から読み取った文字",
+  figureLocal: "図の文字はこの端末で読み取り、画像そのものは送信していません。",
+  figureNotRecorded: "図の解説は保存されません。",
+  figurePickAnother: "別の図",
+  figureNothing: "枠内に読み取れるものがありません：図に文字がなく、キャプションも見つかりません。",
+  figureNoPermission:
+    "ブラウザが Harkback にこのタブの表示を許可しませんでした。右クリックメニューか Alt+Shift+F で「図を解説」を始めてください。",
+  figureFailed: "図を読み取れませんでした。もう一度試すか、もっと大きく囲んでください。",
 };

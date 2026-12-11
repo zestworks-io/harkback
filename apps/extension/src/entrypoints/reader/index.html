@@ -93,6 +93,7 @@
         font-size: 13px;
       }
       #scanbar[hidden],
+      #scanbar button[hidden],
       #scanbar-panel[hidden] {
         display: none;
       }
@@ -101,6 +102,10 @@
         gap: 12px;
         align-items: center;
         justify-content: space-between;
+      }
+      #scanbar-actions {
+        display: flex;
+        gap: 8px;
       }
       #scanbar button {
         font: inherit;
@@ -154,7 +159,10 @@
     <div id="scanbar" hidden>
       <div id="scanbar-top">
         <span id="scanbar-status" role="status"></span>
-        <button type="button" id="scanbar-toggle"></button>
+        <span id="scanbar-actions">
+          <button type="button" id="scanbar-figure"></button>
+          <button type="button" id="scanbar-toggle"></button>
+        </span>
       </div>
       <div id="scanbar-panel" hidden></div>
     </div>

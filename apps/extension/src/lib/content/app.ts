@@ -1,6 +1,9 @@
 import { locateEvidence, Matcher, MAX_PREVIEW_PAGE_CHARS, type Hit, type MatcherEntry } from "@harkback/core";
 import type { ExplainRequestMsg } from "../explain/explain";
+import type { FigureRequestMsg } from "../explain/figure";
 import type { FormulaRequestMsg } from "../explain/formula";
+import { joinLines } from "../ocr/figure";
+import { sectionOf } from "../source/figure";
 import { definitionsFor, formulaSelection } from "../source/formula";
 import {
   contextForRange,
@@ -19,9 +22,10 @@ import type { ReunionCard } from "../records/reunion-cards";
 import type { Choice } from "../source/privacy-gate";
 import { profileFor, type Privacy } from "../source/site-profiles";
 import { detectSource, type DetectedSource } from "../source/source-id";
-import { ExplainCard, type ExplainCardHandlers, type FormulaView } from "../ui/explain-card";
+import { ExplainCard, type ExplainCardHandlers, type FigureView, type FormulaView } from "../ui/explain-card";
 import { dirOf } from "../ui/languages";
-import { createOverlay, placeNear, runsRtl, visibleRects, type Overlay } from "../ui/overlay";
+import { createOverlay, placeBeside, placeNear, runsRtl, visibleRects, type Overlay } from "../ui/overlay";
+import { pickBox } from "../ui/picker";
 import { LockChip } from "../ui/lock-chip";
 import { PreviewPanel } from "../ui/preview-panel";
 import { ReunionLayer, type ReunionAction } from "../ui/reunion-layer";
@@ -54,6 +58,14 @@ export interface FormulaPick {
   quotesOnPage: boolean;
 }
 
+/** A figure picked with a box: what is asked about it, and how its card shows it. */
+interface FigurePick {
+  box: DOMRect;
+  section: string;
+  request: FigureRequestMsg;
+  view: FigureView;
+}
+
 /** The same formula, asked about as a whole. */
 function wholeFormula(pick: FormulaPick): FormulaPick {
   const { symbol: _r, ...request } = pick.request;
@@ -70,13 +82,16 @@ interface Session {
   finished: boolean;
   /** Set for a formula's card. */
   formula?: FormulaView;
-  /** What was selected, and how it was asked about: the same again keeps this card. */
-  range: Range;
+  /** Set for a figure's card. */
+  figure?: FigureView;
+  /** What was selected (nothing, for a figure), and how it was asked about: the same again keeps this card. */
+  range: Range | null;
   mode: ExplainOptions["mode"];
 }
 
 /** Whether two ranges cover the same text. */
-function sameRange(a: Range, b: Range): boolean {
+function sameRange(a: Range | null, b: Range): boolean {
+  if (!a) return false;
   try {
     return a.compareBoundaryPoints(Range.START_TO_START, b) === 0 && a.compareBoundaryPoints(Range.END_TO_END, b) === 0;
   } catch {
@@ -120,7 +135,30 @@ export interface PageSource {
   live?: LiveSource;
   /** The formula a selection is, for a page that finds it its own way (the PDF reader); null when it is not one. */
   formula?(range: Range, page: ExtractedPage, mayLookUp: () => Promise<boolean>): Promise<FormulaPick | null>;
+  /** The figure under a box drawn on the screen, for a page that reads it its own way (the PDF reader); null when none is there. */
+  figure?(box: DOMRect): Promise<FigureCapture | null>;
 }
+
+/** What was read from a figure under a box, before anything is sent. */
+export interface FigureCapture {
+  /** Its text, cleaned and cut to the limit. */
+  text: string;
+  /** Mean OCR confidence of that text; absent when it is the document's own. */
+  confidence?: number;
+  crop: HTMLCanvasElement | null;
+  caption: string;
+}
+
+/** A PNG data URL drawn onto a canvas, decoded here so that no address is loaded and a page's image rules do not apply. */
+async function canvasOf(dataUrl: string): Promise<HTMLCanvasElement> {
+  const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (c) => c.charCodeAt(0));
+  const image = await createImageBitmap(new Blob([bytes]));
+  const canvas = h("canvas", { width: image.width, height: image.height, "data-hb": "figure-crop" });
+  canvas.getContext("2d")?.drawImage(image, 0, 0);
+  return canvas;
+}
+
+const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
 export class ContentApp {
   private info: PageInfo | null = null;
@@ -153,6 +191,9 @@ export class ContentApp {
   private readonly choices = new Map<string, Choice>();
   private lockChip: LockChip | null = null;
   private explainGen = 0;
+  private picking = false;
+  /** Shows the page's overlay again once the figure under it has been photographed. */
+  private unhide: (() => void) | null = null;
   /** The card shown while the page source looks a formula up; `done` once closed or replaced. */
   private lookup: { card: ExplainCard; done: boolean } | null = null;
   private lockGen = 0;
@@ -513,6 +554,7 @@ export class ContentApp {
         if (this.previewPanel === panel) this.planPreview(panel, source);
       },
       onClose: () => this.closePreview(),
+      onFigure: () => void this.pickFigure(),
       ...(readableUrl ? { onOpenReadable: () => void window.open(readableUrl, "_blank", "noopener") } : {}),
     });
     panel.siteStatus(this.info.underlines, this.openSiteAccess);
@@ -580,11 +622,7 @@ export class ContentApp {
         // Anything else replaces it now, not once the lookup is back, so two cards are never open at once.
         this.endSession();
         // The lookup may wait on the network: a card shows at once, and closing it drops the lookup.
-        const waiting = new ExplainCard(this.lang, this.waitingHandlers(), this.info?.models ?? []);
-        const lookup = { card: waiting, done: false };
-        this.lookup = lookup;
-        placeNear(waiting.el, lastRect(range), undefined, runsRtl(range));
-        this.ensureOverlay().root.append(waiting.el);
+        const lookup = this.waiting((el) => placeNear(el, lastRect(range), undefined, runsRtl(range)));
         const source = this.detect();
         void find(range, page, () => this.mayLookUp(source))
           .catch(() => null)
@@ -642,6 +680,29 @@ export class ContentApp {
         }
       : undefined;
 
+    this.openSession(
+      key,
+      range,
+      request,
+      (o) => this.explain(range, { ...opts, text: ctx.selection, ...o }),
+      (el) => placeNear(el, lastRect(range), undefined, runsRtl(range)),
+      formulaView ? { formula: formulaView } : {},
+    );
+  }
+
+  /**
+   * Opens the card and the port for one explanation. `again` asks for it once more in place of this card: after a failure,
+   * with another model, from another angle, or once the reader said how to handle a page that looks private.
+   */
+  private openSession(
+    key: string,
+    range: Range | null,
+    request: ExplainRequestMsg,
+    again: (o: { mode?: ExplainOptions["mode"]; modelId?: string }) => void,
+    place: (el: HTMLElement) => void,
+    view: { formula?: FormulaView; figure?: FigureView },
+  ): Session {
+    const source = request.source;
     const port = this.rpc.connect();
     const send = (m: PortIn) => {
       try {
@@ -650,14 +711,19 @@ export class ContentApp {
         // The port is already closed.
       }
     };
+    const redo = (o: { mode?: ExplainOptions["mode"]; modelId?: string }) => {
+      if (this.session !== session) return;
+      this.endSession();
+      again(o);
+    };
     const session: Session = {
       key,
       range,
-      mode: opts.mode,
+      mode: request.mode,
       port,
       encounterId: null,
       finished: false,
-      ...(formulaView ? { formula: formulaView } : {}),
+      ...view,
       ping: setInterval(() => send({ type: "ping" }), PING_MS),
       card: new ExplainCard(
         this.lang,
@@ -674,26 +740,12 @@ export class ContentApp {
               .then(() => this.refreshLock()),
           onChoose: (choice, remember) => {
             this.applyChoice(source, choice, remember);
-            if (this.session !== session) return;
-            this.endSession();
-            this.explain(range, { ...opts, text: ctx.selection });
+            redo({});
           },
-          onRetry: () => {
-            if (this.session !== session) return;
-            this.endSession();
-            this.explain(range, { ...opts, text: ctx.selection });
-          },
-          onRetryWith: (modelId) => {
-            if (this.session !== session) return;
-            this.endSession();
-            this.explain(range, { ...opts, text: ctx.selection, modelId });
-          },
+          onRetry: () => redo({}),
+          onRetryWith: (modelId) => redo({ modelId }),
           onCancel: () => send({ type: "cancel" }),
-          onReexplain: () => {
-            if (this.session !== session) return;
-            this.endSession();
-            this.explain(range, { ...opts, mode: "reexplain", text: ctx.selection });
-          },
+          onReexplain: () => redo({ mode: "reexplain" }),
           onClose: () => {
             if (this.session === session) this.endSession();
           },
@@ -702,7 +754,8 @@ export class ContentApp {
       ),
     };
     this.session = session;
-    placeNear(session.card.el, lastRect(range), undefined, runsRtl(range));
+    if (view.figure) session.card.showFigure(view.figure);
+    place(session.card.el);
     this.ensureOverlay().root.append(session.card.el);
     port.onMessage.addListener((m) => this.onPortMessage(session, m));
     port.onDisconnect.addListener(() => {
@@ -710,6 +763,7 @@ export class ContentApp {
       if (this.session === session && !session.finished) session.card.error("internal");
     });
     send({ type: "start", request });
+    return session;
   }
 
   private onPortMessage(s: Session, m: PortOut): void {
@@ -732,10 +786,16 @@ export class ContentApp {
       case "formula":
         if (s.formula) s.card.setFormula({ ...s.formula, ...(m.approximate ? { note: "pdf_text" as const } : {}) }, m.result);
         break;
+      case "figure_delta":
+        s.card.setStreaming(m.gist);
+        break;
+      case "figure":
+        s.card.setFigure(m.result);
+        break;
       case "done":
         s.finished = true;
         s.encounterId = m.encounterId;
-        if (s.formula) s.card.formulaDone(m.sensitive);
+        if (s.formula || s.figure) s.card.formulaDone(m.sensitive);
         else s.card.done(m.recorded, m.sensitive);
         break;
       case "followup_delta":
@@ -753,6 +813,141 @@ export class ContentApp {
         else s.card.error(m.code, m.retryAfterMs, m.modelId);
         break;
     }
+  }
+
+  /**
+   * "Explain a figure": the reader drags a box over a figure, and what it shows is explained from the text read from it on
+   * this device, its caption and the sentences about it. The picture itself is never sent.
+   */
+  async pickFigure(): Promise<void> {
+    if (this.picking) return;
+    if (!this.listening) await this.activate();
+    if (!this.info?.enabled) return;
+    this.hideTrigger();
+    this.explainGen++;
+    this.closeLookup();
+    this.endSession();
+    this.closePreview();
+    this.picking = true;
+    let box: DOMRect | null;
+    try {
+      box = await pickBox(this.ensureOverlay().root, this.lang);
+    } finally {
+      this.picking = false;
+    }
+    if (box) await this.readFigure(box);
+  }
+
+  /** The background has the picture of the tab: the overlay may show again while the figure is read. */
+  figureCaptured(): void {
+    this.unhide?.();
+  }
+
+  private async readFigure(box: DOMRect): Promise<void> {
+    const asked = ++this.explainGen;
+    const read = this.source?.figure;
+    let got: FigureCapture | "no_permission" | "ocr_failed" | null;
+    let waiting: { card: ExplainCard; done: boolean } | null = null;
+    // Reading takes a few seconds: a card says so at once. On a web page it shows once the screen has been photographed.
+    const wait = () => {
+      waiting = this.waiting((el) => placeBeside(el, box));
+      waiting.card.status("figureReading");
+    };
+    if (read) {
+      wait();
+      got = await read(box).catch(() => "ocr_failed" as const);
+    } else {
+      got = await this.capture(box, wait);
+    }
+    const w = waiting as { card: ExplainCard; done: boolean } | null;
+    if (asked !== this.explainGen || w?.done) return;
+    const capture: FigureCapture = typeof got === "object" && got ? got : { text: "", crop: null, caption: "" };
+    const view: FigureView = {
+      crop: capture.crop,
+      caption: capture.caption,
+      text: capture.text,
+      onPickAnother: () => void this.pickFigure(),
+    };
+    const problem = typeof got === "string" ? got : /[\p{L}\p{N}]/u.test(capture.text + capture.caption) ? null : "nothing";
+    if (problem && w) {
+      // Nothing to send: the card says why, and offers another try.
+      w.card.showFigure(view);
+      w.card.figureProblem(problem === "nothing" ? "figureNothing" : problem === "no_permission" ? "figureNoPermission" : "figureFailed");
+      return;
+    }
+    this.closeLookup();
+    const pick: FigurePick = {
+      box,
+      section: sectionOf((this.page ??= this.extract()), capture.caption),
+      request: {
+        caption: capture.caption,
+        figureText: capture.text,
+        ...(capture.confidence !== undefined ? { confidence: Math.round(capture.confidence) } : {}),
+      },
+      view,
+    };
+    this.explainFigure(pick, "explain");
+  }
+
+  /**
+   * Has the background photograph the screen under the box, with Harkback's own marks hidden, find the figure's caption and
+   * read its text.
+   */
+  private async capture(box: DOMRect, wait: () => void): Promise<FigureCapture | "no_permission" | "ocr_failed"> {
+    const host = this.ensureOverlay().host;
+    host.style.visibility = "hidden";
+    let shown = false;
+    this.unhide = () => {
+      if (shown) return;
+      shown = true;
+      this.unhide = null;
+      host.style.visibility = "";
+      wait();
+    };
+    await frame();
+    await frame();
+    try {
+      const r = await this.rpc.request({ type: "figure-capture", box, dpr: devicePixelRatio || 1 });
+      if (!r.ok) return r.code;
+      return { text: joinLines(r.lines), confidence: r.confidence, crop: await canvasOf(r.crop).catch(() => null), caption: r.caption };
+    } catch {
+      return "ocr_failed";
+    } finally {
+      this.unhide?.();
+    }
+  }
+
+  private explainFigure(pick: FigurePick, mode: ExplainOptions["mode"], modelId?: string): void {
+    this.endSession();
+    const page = (this.page ??= this.extract());
+    const source = this.detect();
+    const selection = (pick.request.caption || "figure").slice(0, MAX_SELECTION);
+    const request: ExplainRequestMsg = {
+      mode,
+      selection,
+      paragraph: pick.request.caption,
+      paragraphId: "figure",
+      section: pick.section,
+      pageTitle: source.title,
+      abstractFirstSentence: page.abstractFirstSentence,
+      // Where the sentences that refer to the figure are found.
+      pageText: page.text,
+      locator: { exact: selection, prefix: "", suffix: "" },
+      source,
+      ...(modelId ? { modelId } : {}),
+      figure: pick.request,
+      ...this.privacyFields(source.source_id),
+    };
+    this.openSession(
+      `figure\u0000${mode}`,
+      null,
+      request,
+      (o) => this.explainFigure(pick, o.mode ?? mode, o.modelId),
+      (el) => placeBeside(el, pick.box),
+      {
+        figure: pick.view,
+      },
+    );
   }
 
   /** The formula a selection on a web page is, read from the page's math markup. */
@@ -773,6 +968,15 @@ export class ContentApp {
     this.lookup = null;
     l.done = true;
     l.card.close();
+  }
+
+  /** A card shown while something is looked up or read; closing it drops what comes back. */
+  private waiting(place: (el: HTMLElement) => void): { card: ExplainCard; done: boolean } {
+    const card = new ExplainCard(this.lang, this.waitingHandlers(), this.info?.models ?? []);
+    this.lookup = { card, done: false };
+    place(card.el);
+    this.ensureOverlay().root.append(card.el);
+    return this.lookup;
   }
 
   private waitingHandlers(): ExplainCardHandlers {

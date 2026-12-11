@@ -93,4 +93,17 @@ export const ui_es: Readonly<Record<StringKey, string>> = {
   siteHintsOff: "Avisos de reencuentro en este sitio: desactivados",
   siteTurnOn: "Activar",
   previewCovered: "Solo se escanearon los primeros {n} de {total} caracteres, así que faltan los términos del resto de la página.",
+  figureMenu: "Explicar una figura",
+  figureHint: "Arrastra un recuadro sobre la figura · Esc para cancelar",
+  figureReading: "Leyendo la figura…",
+  figureMore: "más",
+  figureHowToRead: "Cómo leerla",
+  figureText: "Texto leído de la figura",
+  figureLocal: "El texto de la figura se leyó en este dispositivo; la imagen no se envió.",
+  figureNotRecorded: "Las explicaciones de figuras no se guardan.",
+  figurePickAnother: "Otra figura",
+  figureNothing: "No se encontró nada legible en el recuadro: la figura no tiene texto ni pie.",
+  figureNoPermission:
+    "El navegador no dejó que Harkback viera esta pestaña. Inicia «Explicar una figura» desde el menú contextual o con Alt+Shift+F.",
+  figureFailed: "No se pudo leer la figura. Inténtalo de nuevo o dibuja un recuadro más grande.",
 };

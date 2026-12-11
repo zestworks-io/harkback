@@ -29,10 +29,13 @@ import {
   type ExplainRecord,
   type ExplainRequestMsg,
 } from "../lib/explain/explain";
+import { answerFigure, figureFollowUp, planFigure, type FigureRequestMsg } from "../lib/explain/figure";
 import { answerFormula, formulaFollowUpContext, planFormula, type FormulaRequestMsg } from "../lib/explain/formula";
 import {
   isRequest,
   type ErrorCode,
+  type FigureBox,
+  type FigureLine,
   type PortIn,
   type PortOut,
   type PrivacyFields,
@@ -53,6 +56,8 @@ import { allowed, readerSource, senderKind } from "../lib/messaging/sender-auth"
 import { explainLanguageOf, withDefaults, type ModelConfig, type Settings } from "../lib/storage/settings";
 import { effectiveRule, hostPermissionPatterns, originPattern, sensitiveBySiteRule } from "../lib/source/site-rules";
 import { arxivHtmlUrl } from "../lib/source/source-id";
+import { captionAt } from "../lib/source/figure";
+import { CAPTION_CHARS, CAPTION_PATTERN } from "../lib/source/figure-text";
 import { StateCache } from "../lib/storage/state-cache";
 import { UI_STRINGS } from "../lib/ui/locales/ui";
 import { t } from "../lib/ui/strings";
@@ -175,6 +180,8 @@ export default defineBackground(() => {
     let last: {
       req: ExplainRequestMsg;
       explanation: string;
+      /** What follow-ups call the subject, when it is not the selection (a figure, by its caption). */
+      term?: string;
       encounterId: string | null;
       /** Follow-ups answered before the explanation was recorded. */
       unsaved: Turn[];
@@ -235,6 +242,7 @@ export default defineBackground(() => {
         const settings = await loadSettings();
         const state = await getState();
         if (req.formula) return await startFormula({ ...req, formula: req.formula }, settings, state);
+        if (req.figure) return await startFigure({ ...req, figure: req.figure }, settings, state);
         const planned = planExplain(req, { url, incognito }, settings, state);
         if (planned.kind === "error") return post({ type: "error", code: planned.code });
         const { plan } = planned;
@@ -303,6 +311,27 @@ export default defineBackground(() => {
       last = { req, explanation: formulaFollowUpContext(result), encounterId: null, unsaved: [] };
     }
 
+    async function startFigure(req: ExplainRequestMsg & { figure: FigureRequestMsg }, settings: Settings, state: State): Promise<void> {
+      const plan = planFigure(req, { url, incognito }, settings, state);
+      if (plan.kind === "error") return post({ type: "error", code: plan.code });
+      usedModel = plan.model.id;
+      if (!(await canReach(plan.model))) return post({ type: "error", code: "no_permission" });
+      const asked = Date.now();
+      const rate = await acquireRate(settings, asked);
+      if (!rate.ok) return post({ type: "error", code: "local_rate", retryAfterMs: rate.retryAfterMs });
+      const result = await answerFigure(plan, {
+        stream: (onDelta) =>
+          streamChat(plan.model, plan.messages, onDelta, { signal: begin(), ...timeoutsOf(settings) }).catch(async (e: unknown) => {
+            await refundRate(asked);
+            throw e;
+          }),
+        post,
+        sensitive: isSensitiveSource(state, req.source.source_id),
+      });
+      const about = figureFollowUp(plan, result);
+      last = { req, explanation: about.explanation, term: about.term, encounterId: null, unsaved: [] };
+    }
+
     async function answer(sameConcept: boolean): Promise<void> {
       const p = pending;
       if (!p) return post({ type: "error", code: "expired" });
@@ -325,7 +354,7 @@ export default defineBackground(() => {
         const rate = await acquireRate(settings, asked);
         if (!rate.ok) return post({ type: "followup_error", code: "local_rate", retryAfterMs: rate.retryAfterMs });
         const messages = buildFollowUpPrompt({
-          term: l.req.selection,
+          term: l.term ?? l.req.selection,
           paragraph: l.req.paragraph,
           explanation: l.explanation,
           question: q,
@@ -339,8 +368,8 @@ export default defineBackground(() => {
           throw e;
         });
         const turn = { question: q, answer: reply.slice(0, FOLLOW_UP_ANSWER_CHARS) };
-        // A formula's explanation is not recorded, and neither is talk about it.
-        if (!incognito && !l.req.formula) {
+        // A formula's or a figure's explanation is not recorded, and neither is talk about it.
+        if (!incognito && !l.req.formula && !l.req.figure) {
           // Until the explanation itself is recorded there is nothing to attach the conversation to; it is saved right after.
           if (l.encounterId) await saveFollowUp(l.encounterId, turn);
           else l.unsaved.push(turn);
@@ -381,6 +410,40 @@ export default defineBackground(() => {
   });
 
   // ---- one-shot requests --------------------------------------------------
+
+  /**
+   * Photographs the tab, which only the reader's own gesture allows (the menu, the shortcut or the toolbar button, through
+   * activeTab), and has the offscreen document read the figure in the box. The picture never leaves this device.
+   */
+  async function captureFigure(tabId: number, box: FigureBox, dpr: number): Promise<ResponseMap["figure-capture"]> {
+    const tab = await browser.tabs.get(tabId).catch(() => undefined);
+    // Only the tab in front can be photographed, and it has to be the one that asked.
+    if (!tab?.active || tab.windowId === undefined) return { ok: false, code: "ocr_failed" };
+    let image: string;
+    let caption = "";
+    try {
+      image = await browser.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+      // Found while the page's own marks are still hidden, so that they are never taken for the figure.
+      const [found] = await browser.scripting
+        .executeScript({ target: { tabId }, func: captionAt, args: [box, CAPTION_PATTERN, CAPTION_CHARS] })
+        .catch(() => []);
+      if (typeof found?.result === "string") caption = found.result;
+    } catch (e) {
+      return { ok: false, code: /permission/i.test(String(e)) ? "no_permission" : "ocr_failed" };
+    } finally {
+      // The page hid its own marks for the picture; they may show again while the figure is read.
+      void browser.tabs.sendMessage(tabId, { type: "figure-captured" } satisfies TabMessage).catch(() => undefined);
+    }
+    try {
+      await ensureOffscreen();
+      const reply = (await browser.runtime.sendMessage({ type: "offscreen:figure", image, box, dpr })) as
+        { ok: true; crop: string; lines: FigureLine[]; confidence: number } | undefined;
+      if (reply?.ok === true && typeof reply.crop === "string" && Array.isArray(reply.lines)) return { ...reply, caption };
+    } catch {
+      // Answered below.
+    }
+    return { ok: false, code: "ocr_failed" };
+  }
 
   /** "Check my answer" in review: one model call, never recorded; only the grade the reader then picks is. */
   async function checkAnswer(conceptId: string, answer: string): Promise<ResponseMap["check-answer"]> {
@@ -589,6 +652,7 @@ export default defineBackground(() => {
         ),
       );
     },
+    captureFigure,
     now: Date.now,
   };
 
@@ -659,6 +723,7 @@ export default defineBackground(() => {
   browser.commands.onCommand.addListener((command, tab) => {
     if (command === "explain-selection" && tab) activateTab(tab, { type: "explain-selection" });
     else if (command === "preview-page" && tab) activateTab(tab, { type: "preview" });
+    else if (command === "explain-figure" && tab) activateTab(tab, { type: "explain-figure" });
   });
 
   browser.action.onClicked.addListener((tab) => activateTab(tab, { type: "preview" }));
@@ -669,15 +734,18 @@ export default defineBackground(() => {
     `Harkback: ${UI_STRINGS[lang]?.explain ?? (lang === "zh" ? "解释" : "Explain")}`;
   const previewMenuTitle = (lang: Settings["language"]): string =>
     `Harkback: ${UI_STRINGS[lang]?.previewTitle ?? (lang === "zh" ? "预览本页概念" : "Preview this page")}`;
+  const FIGURE_MENU_ID = "explain-figure";
+  const figureMenuTitle = (lang: Settings["language"]): string => `Harkback: ${UI_STRINGS[lang]?.figureMenu ?? t(lang, "figureMenu")}`;
   const REVIEW_MENU_ID = "open-review";
   const HISTORY_MENU_ID = "open-history";
 
   /** Creates the right-click entries, or renames them when the interface language changed. */
   async function ensureMenu(): Promise<void> {
     const { language } = await loadSettings();
-    const entries: { id: string; title: string; contexts: ["selection"] | ["page"] | ["action"] }[] = [
+    const entries: { id: string; title: string; contexts: ["selection"] | ["page"] | ["page", "image"] | ["action"] }[] = [
       { id: MENU_ID, title: menuTitle(language), contexts: ["selection"] },
       { id: PREVIEW_MENU_ID, title: previewMenuTitle(language), contexts: ["page"] },
+      { id: FIGURE_MENU_ID, title: figureMenuTitle(language), contexts: ["page", "image"] },
       // The toolbar button scans the page; its own right-click menu leads to what the badge counts.
       { id: REVIEW_MENU_ID, title: t(language, "menuReview"), contexts: ["action"] },
       { id: HISTORY_MENU_ID, title: t(language, "menuHistory"), contexts: ["action"] },
@@ -700,6 +768,7 @@ export default defineBackground(() => {
     if (!tab) return;
     if (info.menuItemId === MENU_ID) activateTab(tab, { type: "explain-selection" });
     else if (info.menuItemId === PREVIEW_MENU_ID) activateTab(tab, { type: "preview" });
+    else if (info.menuItemId === FIGURE_MENU_ID) activateTab(tab, { type: "explain-figure" });
   });
 
   async function syncContentScripts(): Promise<void> {
@@ -739,14 +808,22 @@ export default defineBackground(() => {
     return { ...EMPTY_BACKUP_STATE, ...saved };
   }
 
-  async function blobUrl(text: string): Promise<string> {
-    if (!(await browser.offscreen.hasDocument())) {
-      await browser.offscreen.createDocument({
+  /** The one offscreen document, for backup files and for reading figures; two callers at once share one creation. */
+  let creatingOffscreen: Promise<void> | null = null;
+  async function ensureOffscreen(): Promise<void> {
+    if (await browser.offscreen.hasDocument()) return;
+    creatingOffscreen ??= browser.offscreen
+      .createDocument({
         url: "offscreen.html",
-        reasons: [browser.offscreen.Reason.BLOBS],
-        justification: "Create the file for a JSONL backup download",
-      });
-    }
+        reasons: [browser.offscreen.Reason.BLOBS, browser.offscreen.Reason.WORKERS],
+        justification: "Create the file for a JSONL backup download, and read the text of a figure on this device",
+      })
+      .finally(() => (creatingOffscreen = null));
+    await creatingOffscreen;
+  }
+
+  async function blobUrl(text: string): Promise<string> {
+    await ensureOffscreen();
     const reply = (await browser.runtime.sendMessage({ type: "offscreen:blob-url", text })) as { url?: string } | undefined;
     if (!reply?.url) throw new Error("offscreen document did not answer");
     return reply.url;

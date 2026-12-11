@@ -37,6 +37,16 @@ export function placeNear(el: HTMLElement, rect: DOMRect | null, width = CARD_WI
   el.style.top = `${top + window.scrollY}px`;
 }
 
+/** Puts a card beside a box drawn on the page: to its right, else to its left, else under it. */
+export function placeBeside(el: HTMLElement, box: DOMRect, width = CARD_WIDTH): void {
+  const viewport = document.documentElement.clientWidth || window.innerWidth;
+  const left = box.right + 12 + width <= viewport - 8 ? box.right + 12 : box.left - 12 - width;
+  if (left < 8) return placeNear(el, box, width);
+  el.style.left = `${left + window.scrollX}px`;
+  // High enough on the screen for most of a card to show.
+  el.style.top = `${Math.max(8, Math.min(box.top, window.innerHeight - 480)) + window.scrollY}px`;
+}
+
 /**
  * The boxes of a range on screen, cut to what its scrolling ancestors show: text scrolled out of sight inside a panel has no
  * box, and a line half out of it only its visible part.

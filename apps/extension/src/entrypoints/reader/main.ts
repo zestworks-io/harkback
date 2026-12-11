@@ -12,6 +12,7 @@ import { languagePanel } from "../../lib/ocr/panel";
 import { getChoice, getPack, installedPacks, putChoice } from "../../lib/ocr/store";
 import { takeHandoff } from "../../lib/pdf/handoff";
 import { createArxivHtml } from "../../lib/pdf/arxiv-html";
+import { pdfFigure } from "../../lib/pdf/figure";
 import { pdfFormula } from "../../lib/pdf/formula-source";
 import { effectiveRule } from "../../lib/source/site-rules";
 import { createScanner, type Scanner } from "../../lib/pdf/scan";
@@ -165,8 +166,17 @@ async function main(): Promise<void> {
   const source = detectPdfSource(facts);
   document.title = source.title ? `${source.title} · Harkback` : "Harkback · PDF";
 
+  /** What is showing the document now: reading again with other languages replaces it without reloading the page. */
+  let current: { viewer: Viewer; scanner: Scanner; languages: string[]; panelBuilt: boolean } | null = null;
+
   const app = new ContentApp(browserRpc, import.meta.env.MODE === "e2e" ? "open" : "closed", {
     url: src,
+    // Figures are read from the PDF itself, and by the reader's OCR engine with the document's languages when they are pictures.
+    figure: pdfFigure({
+      doc: () => doc,
+      host,
+      recognize: async (image) => (current ? current.scanner.recognize(image) : null),
+    }),
     detect: () => source,
     root: () => host,
     formula: pdfFormula(
@@ -185,9 +195,12 @@ async function main(): Promise<void> {
   const barPanel = document.getElementById("scanbar-panel")!;
   const barToggle = document.getElementById("scanbar-toggle")!;
   barToggle.textContent = L("语言", "Languages");
-
-  /** What is showing the document now: reading again with other languages replaces it without reloading the page. */
-  let current: { viewer: Viewer; scanner: Scanner; languages: string[]; panelBuilt: boolean } | null = null;
+  const figureButton = document.getElementById("scanbar-figure")!;
+  figureButton.textContent = L("解释图表", "Explain a figure");
+  figureButton.addEventListener("click", () => void app.pickFigure().catch(() => undefined));
+  // The bar always offers figures; its status and the languages are for documents with scanned pages.
+  bar.hidden = false;
+  barToggle.hidden = true;
 
   async function show(): Promise<void> {
     const installed = new Set(await installedPacks().catch(() => [] as string[]));
@@ -213,7 +226,7 @@ async function main(): Promise<void> {
     const onProgress = (p: ScanProgress): void => {
       scanFound = p.found;
       if (p.found === 0) return;
-      bar.hidden = false;
+      barToggle.hidden = false;
       const left = p.found - p.done - p.failed;
       barStatus.textContent =
         left > 0
@@ -229,6 +242,7 @@ async function main(): Promise<void> {
     };
     barPanel.replaceChildren();
     barPanel.hidden = true;
+    barToggle.hidden = true;
     const viewer = await mountViewer(doc, host, { onTextChanged: () => app.invalidate(), scan: { scanner, onProgress } });
     current = { viewer, scanner, languages, panelBuilt: false };
     void viewer.textReady.then((chars) => {
@@ -250,7 +264,7 @@ async function main(): Promise<void> {
     old?.viewer.destroy();
     await old?.scanner.stop().catch(() => undefined);
     host.replaceChildren();
-    bar.hidden = true;
+    barStatus.textContent = "";
     await show();
   }
 

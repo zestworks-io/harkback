@@ -24,6 +24,7 @@ import { gateSource, type Choice } from "../source/privacy-gate";
 import type { Privacy } from "../source/site-profiles";
 import { effectiveRule, sensitiveBySiteRule } from "../source/site-rules";
 import type { DetectedSource } from "../source/source-id";
+import type { FigureRequestMsg } from "./figure";
 import type { FormulaRequestMsg } from "./formula";
 
 export interface ExplainRequestMsg {
@@ -49,6 +50,8 @@ export interface ExplainRequestMsg {
   choice?: Choice;
   /** Set when the selection is a formula or a symbol of one: explained as such, and never recorded. */
   formula?: FormulaRequestMsg;
+  /** Set when the reader picked a figure: explained from its text, caption and the sentences about it, and never recorded. */
+  figure?: FigureRequestMsg;
   /** Set when the selection was made inside code (inline code or a code sample): the term is recorded as a name in code. */
   inCode?: boolean;
 }

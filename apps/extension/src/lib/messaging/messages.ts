@@ -1,4 +1,4 @@
-import type { FormulaResult, Grade, Hit, MatcherEntry, ReviewAction, Verdict } from "@harkback/core";
+import type { FigureResult, FormulaResult, Grade, Hit, MatcherEntry, ReviewAction, Verdict } from "@harkback/core";
 import type { ConsentScope, HarkEvent, Tier } from "@harkback/spec";
 import type { ExplainRequestMsg, PlanError } from "../explain/explain";
 import type { ModelErrorCode } from "../models/model-client";
@@ -30,6 +30,9 @@ export type PortOut =
   /** A formula's explanation: the gist while it is written, then all of it. */
   | { type: "formula_delta"; gist: string }
   | { type: "formula"; result: FormulaResult; approximate: boolean }
+  /** A figure's explanation: the gist while it is written, then all of it. */
+  | { type: "figure_delta"; gist: string }
+  | { type: "figure"; result: FigureResult }
   | { type: "done"; encounterId: string | null; recorded: boolean; sensitive: boolean }
   | { type: "followup_delta"; text: string }
   | { type: "followup_done"; answer: string }
@@ -106,7 +109,23 @@ export type Request =
   | { type: "record-consent"; scope: ConsentScope; target: string | null }
   | { type: "set-muted"; conceptId: string; muted: boolean }
   | { type: "backup-now" }
-  | { type: "settings-changed" };
+  | { type: "settings-changed" }
+  /** A screenshot of the box the reader drew over a figure, in CSS pixels of the viewport, read on this device. */
+  | { type: "figure-capture"; box: FigureBox; dpr: number };
+
+/** A box on the screen, in CSS pixels from the top left of the viewport. */
+export interface FigureBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** One line of text read from a figure, cleaned, with how sure the reading was (0 to 100). */
+export interface FigureLine {
+  text: string;
+  confidence: number;
+}
 
 export interface ResponseMap {
   "page-info": PageInfo;
@@ -153,10 +172,26 @@ export interface ResponseMap {
   "set-muted": { ok: boolean };
   "backup-now": { ok: boolean; error?: string };
   "settings-changed": { ok: boolean };
+  /**
+   * The text read from the figure, the picture of it (a PNG data URL) for the card, and its caption found in the page.
+   * `no_permission`: the browser did not let the extension see the tab (it was not started from the menu, the shortcut or the
+   * toolbar).
+   */
+  "figure-capture":
+    | { ok: true; crop: string; lines: FigureLine[]; confidence: number; caption: string }
+    | { ok: false; code: "no_permission" | "ocr_failed" };
 }
 
 /** Background → content script, via tabs.sendMessage. */
-export type TabMessage = { type: "hello" } | { type: "preview" } | { type: "explain-selection" } | { type: "site-access" };
+export type TabMessage =
+  | { type: "hello" }
+  | { type: "preview" }
+  | { type: "explain-selection" }
+  | { type: "site-access" }
+  /** Pick a figure to explain. */
+  | { type: "explain-figure" }
+  /** The tab was photographed for a figure: the page's overlay, hidden for the picture, may show again. */
+  | { type: "figure-captured" };
 
 const REQUEST_TYPES = new Set<string>([
   "page-info",
@@ -191,6 +226,7 @@ const REQUEST_TYPES = new Set<string>([
   "set-muted",
   "backup-now",
   "settings-changed",
+  "figure-capture",
 ]);
 
 export function isRequest(m: unknown): m is Request {
