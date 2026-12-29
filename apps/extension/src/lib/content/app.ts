@@ -132,6 +132,8 @@ export interface PageSource {
   detect(): DetectedSource;
   /** Where the text is; undefined to find it as for any web page. */
   root(): Element | undefined;
+  /** Whether a selection is in the text to explain, for a page that also has text of its own; without it, every selection is. */
+  covers?(range: Range): boolean;
   live?: LiveSource;
   /** The formula a selection is, for a page that finds it its own way (the PDF reader); null when it is not one. */
   formula?(range: Range, page: ExtractedPage, mayLookUp: () => Promise<boolean>): Promise<FormulaPick | null>;
@@ -597,9 +599,23 @@ export class ContentApp {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
     const range = sel.getRangeAt(0).cloneRange();
+    if (this.source?.covers?.(range) === false) return;
     // The first press scans the page like the toolbar button; later presses reuse that scan.
     if (!this.listening) await this.activate();
     if (this.info?.enabled) this.explain(range, { mode: "explain" });
+  }
+
+  /** The text was taken off the page: closes everything shown for it and drops what is still being looked up. */
+  dismiss(): void {
+    this.explainGen++;
+    this.scanGen++;
+    this.hideTrigger();
+    this.closeLookup();
+    this.endSession();
+    this.closePreview();
+    this.layer?.clear();
+    this.stopEvidence?.();
+    this.page = null;
   }
 
   explain(range: Range, opts: ExplainOptions): void {
@@ -1132,6 +1148,7 @@ export class ContentApp {
     const text = sel.toString().trim();
     if (text.length > MAX_SELECTION) return;
     const range = sel.getRangeAt(0).cloneRange();
+    if (this.source?.covers?.(range) === false) return;
     // MathJax 3 draws a formula's glyphs with CSS and keeps its text out of the selection: selected, it has no text.
     if (!text && !formulaSelection(range)) return;
     const rect = lastRect(range);

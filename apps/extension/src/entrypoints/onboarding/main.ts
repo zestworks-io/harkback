@@ -1,12 +1,16 @@
 import { ulid } from "@harkback/core";
 import { browser } from "wxt/browser";
+import { ContentApp } from "../../lib/content/app";
+import { browserRpc } from "../../lib/content/rpc";
+import { listenForTabMessages } from "../../lib/content/tab-messages";
 import { testConnection, type ConnectionResult } from "../../lib/models/connection";
 import { h } from "../../lib/ui/dom";
 import { privacyNotes } from "../../lib/pages/privacy";
 import { request, requestOrigins } from "../../lib/pages/request";
-import { builtInMessage, connectionMessage, onboardingSettings } from "../../lib/pages/setup";
+import { builtInMessage, connectionMessage, onboardingSettings, setupProviders } from "../../lib/pages/setup";
+import { SETUP_SENTENCE, SETUP_SOURCE } from "../../lib/pages/setup-source";
 import { BUILTIN_MODEL, BUILTIN_URL, builtInState, downloadBuiltIn, type BuiltInState } from "../../lib/models/builtin-ai";
-import { PROVIDERS, providerById } from "../../lib/models/providers";
+import { providerById } from "../../lib/models/providers";
 import { modelUrlError } from "../../lib/models/model-policy";
 import { withDefaults } from "../../lib/storage/settings";
 import { initTheme } from "../../lib/ui/theme";
@@ -14,6 +18,10 @@ import { secretInput } from "../../lib/ui/secret-input";
 import { originPattern } from "../../lib/source/site-rules";
 import { applyLanguage, isLang, UI_LANGUAGES, type Lang } from "../../lib/ui/languages";
 import { pick } from "../../lib/ui/pick";
+
+const PRIVACY_STEP = 1;
+const MODEL_STEP = 2;
+const TRY_STEP = 3;
 
 type ResultState = "busy" | "ok" | "error" | "help";
 
@@ -24,14 +32,15 @@ function stateOf(r: ConnectionResult): ResultState {
 
 async function main(): Promise<void> {
   void initTheme();
-  let settings = withDefaults((await browser.storage.local.get("settings")).settings);
+  const settings = withDefaults((await browser.storage.local.get("settings")).settings);
   let lang: Lang = settings.language;
   const root = document.getElementById("app")!;
   const L = (zh: string, en: string, vars?: Record<string, string | number>) => pick(lang, zh, en, vars);
+  let offered = setupProviders(undefined);
   // Kept outside render() so switching language does not clear what was typed.
   const form = {
-    templateId: PROVIDERS[0]!.id,
-    baseUrl: PROVIDERS[0]!.baseUrl,
+    templateId: offered[0]!.id,
+    baseUrl: offered[0]!.baseUrl,
     apiKey: "",
     model: "",
     consent: false,
@@ -40,6 +49,7 @@ async function main(): Promise<void> {
   // Also outside render(), so the example stays open when the language changes.
   let sampleOpen = false;
   let step = 0;
+  let modelStepSeen = false;
   // Also outside render(): a download goes on while the steps are redrawn, and its progress must reach the card now showing.
   const builtin = {
     state: undefined as BuiltInState | undefined,
@@ -47,9 +57,14 @@ async function main(): Promise<void> {
     downloading: false,
     paint: () => {},
   };
+  // The model this visit added: one that turns out not to work is replaced by the next choice, not kept beside it.
+  let added: { id: string; localModelId: string | null } | undefined;
   const go = (to: number): void => {
-    step = Math.max(0, Math.min(2, to));
+    if (step === TRY_STEP) app?.dismiss();
+    step = Math.max(0, Math.min(TRY_STEP, to));
+    if (step === MODEL_STEP) modelStepSeen = true;
     render();
+    if (step === TRY_STEP) startApp();
     window.scrollTo(0, 0);
   };
 
@@ -74,21 +89,31 @@ async function main(): Promise<void> {
       // The ring turns only while something is running; a model that is offered for download is not running.
       result.toggleAttribute("data-spin", state === "busy");
     };
+    /** Counts changes to what is being connected: a connection test started before one says nothing about it. */
+    let changes = 0;
+    const clear = (): void => {
+      changes++;
+      show("", "ok");
+    };
 
     const consent = h("input", { type: "checkbox", "data-hb": "consent", checked: form.consent });
     consent.addEventListener("change", () => (form.consent = consent.checked));
 
     const baseUrl = h("input", { type: "url", "data-hb": "base-url", value: form.baseUrl, spellcheck: "false" });
-    baseUrl.addEventListener("input", () => (form.baseUrl = baseUrl.value));
+    baseUrl.addEventListener("input", () => {
+      form.baseUrl = baseUrl.value;
+      clear();
+    });
     const providers = h(
       "div",
       { className: "providers", role: "radiogroup", "aria-label": L("模型服务", "Model service"), "data-hb": "template" },
-      ...PROVIDERS.map((tp) => {
+      ...offered.map((tp) => {
         const radio = h("input", { type: "radio", name: "template", value: tp.id, checked: form.templateId === tp.id });
         radio.addEventListener("change", () => {
           form.templateId = tp.id;
+          clear();
           // "Custom" keeps whatever address was typed; the others fill in theirs.
-          if (tp.baseUrl) form.baseUrl = baseUrl.value = tp.baseUrl;
+          if (tp.baseUrl && tp.apiType !== "builtin") form.baseUrl = baseUrl.value = tp.baseUrl;
           sync();
           model.placeholder = tp.modelHint || L("先测试连接，再从列表中选择", "Test the connection, then pick from the list");
         });
@@ -105,7 +130,7 @@ async function main(): Promise<void> {
             "small",
             {},
             tp.apiType === "builtin"
-              ? L("Chrome 自带，无需设置", "Ships with Chrome, nothing to set up")
+              ? L("在这台电脑上运行，无需 key", "On this computer, no key")
               : tp.local
                 ? L("本机运行", "Runs locally")
                 : tp.id === "custom"
@@ -117,7 +142,10 @@ async function main(): Promise<void> {
     );
 
     const apiKey = h("input", { type: "password", "data-hb": "api-key", autocomplete: "off", value: form.apiKey });
-    apiKey.addEventListener("input", () => (form.apiKey = apiKey.value));
+    apiKey.addEventListener("input", () => {
+      form.apiKey = apiKey.value;
+      clear();
+    });
     const modelList = h("datalist", { id: "models" }, ...form.models.map((m) => h("option", { value: m })));
     const model = h("input", {
       type: "text",
@@ -127,7 +155,11 @@ async function main(): Promise<void> {
       spellcheck: "false",
       placeholder: L("先测试连接，再从列表中选择", "Test the connection, then pick from the list"),
     });
-    model.addEventListener("input", () => (form.model = model.value));
+    model.addEventListener("input", () => {
+      form.model = model.value;
+      // The name is not part of a connection test, so its result stays.
+      if (result.dataset.state === "error") clear();
+    });
 
     const test = h("button", { type: "button", className: "btn", "data-hb": "test" }, L("测试连接", "Test connection"));
     test.addEventListener("click", async () => {
@@ -137,12 +169,14 @@ async function main(): Promise<void> {
         return;
       }
       test.disabled = true;
+      const asked = changes;
       const r = await requestOrigins([pattern])
         .then(() => {
-          show(L("正在连接…", "Connecting…"), "busy");
+          if (asked === changes) show(L("正在连接…", "Connecting…"), "busy");
           return testConnection({ baseUrl: baseUrl.value, apiKey: apiKey.value, provider: form.templateId });
         })
         .finally(() => (test.disabled = false));
+      if (asked !== changes) return;
       show(connectionMessage(lang, r, location.origin), stateOf(r));
       if (r.kind === "ok") {
         form.models = r.models;
@@ -158,15 +192,16 @@ async function main(): Promise<void> {
       { type: "button", className: "btn", hidden: true, "data-hb": "builtin-download" },
       L("下载模型", "Download model"),
     );
-    // Finish waits while the model downloads; the card's own text says how far it is.
+    // Next waits while the model downloads; the card's own text says how far it is.
     const paint = (): void => {
       const { state, percent } = builtin;
-      finish.disabled = builtIn() && builtin.downloading;
+      syncNext();
       if (!state) return;
       builtInResult.textContent = builtInMessage(lang, state, percent);
       builtInResult.dataset.state = state === "available" ? "ok" : state === "downloading" || state === "downloadable" ? "busy" : "error";
       builtInResult.toggleAttribute("data-spin", state === "downloading");
-      download.hidden = state !== "downloadable";
+      // Chrome may be downloading since before this page opened: joining that download shows how far it is.
+      download.hidden = state !== "downloadable" && (state !== "downloading" || builtin.downloading);
       download.disabled = builtin.downloading;
     };
     builtin.paint = paint;
@@ -177,6 +212,7 @@ async function main(): Promise<void> {
     };
     download.addEventListener("click", async () => {
       builtin.downloading = true;
+      clear();
       showBuiltIn("downloading", 0);
       // Chrome only starts a download from a click, so it runs here.
       const after = await downloadBuiltIn((fraction) => showBuiltIn("downloading", fraction));
@@ -239,57 +275,55 @@ async function main(): Promise<void> {
       paint();
     };
 
-    const finish = h("button", { type: "button", className: "btn primary", "data-hb": "finish" }, L("完成设置", "Finish setup"));
-    finish.addEventListener("click", async () => {
+    /** Saves the chosen model; says what is missing and gives false when it cannot be used yet. */
+    const save = async (): Promise<boolean> => {
       if (!consent.checked) {
         show(L("请先阅读并同意上面的说明。", "Please read and accept the notes above."), "error");
-        consent.focus();
-        return;
+        return false;
       }
+      let chosen: { baseUrl: string; apiKey: string; model: string };
       if (builtIn()) {
         if (builtin.state !== "available") {
           show(
             L("先让 Chrome 的内置模型可用，或选择其他服务。", "Get Chrome's built-in model ready first, or pick another service."),
             "error",
           );
-          return;
+          return false;
         }
-        const label = providerById(form.templateId).label;
-        // Read again: a site rule may have been saved from a page since this page opened.
-        settings = onboardingSettings(
-          withDefaults((await browser.storage.local.get("settings")).settings),
-          { language: lang, label, baseUrl: BUILTIN_URL, apiKey: "", model: BUILTIN_MODEL, provider: form.templateId },
-          new Date(),
-          () => ulid(),
-        );
-        await browser.storage.local.set({ settings });
-        await request({ type: "settings-changed" });
-        renderDone();
-        return;
+        chosen = { baseUrl: BUILTIN_URL, apiKey: "", model: BUILTIN_MODEL };
+      } else {
+        const pattern = originPattern(baseUrl.value.trim());
+        if (!pattern || modelUrlError(baseUrl.value) || !model.value.trim()) {
+          show(L("请填写有效的模型地址与模型名称。", "Enter a valid model address and model name."), "error");
+          return false;
+        }
+        if (!(await requestOrigins([pattern]))) {
+          show(L("需要允许访问模型地址。", "Access to the model address is required."), "error");
+          return false;
+        }
+        chosen = { baseUrl: baseUrl.value, apiKey: apiKey.value, model: model.value };
       }
-      const pattern = originPattern(baseUrl.value.trim());
-      if (!pattern || modelUrlError(baseUrl.value) || !model.value.trim()) {
-        show(L("请填写有效的模型地址与模型名称。", "Enter a valid model address and model name."), "error");
-        return;
-      }
-      const granted = await requestOrigins([pattern]);
-      if (!granted) {
-        show(L("需要允许访问模型地址。", "Access to the model address is required."), "error");
-        return;
-      }
-      const label = providerById(form.templateId).label;
-      settings = onboardingSettings(
-        withDefaults((await browser.storage.local.get("settings")).settings),
-        { language: lang, label, baseUrl: baseUrl.value, apiKey: apiKey.value, model: model.value, provider: form.templateId },
+      // Read again: a site rule may have been saved from a page since this page opened.
+      const current = withDefaults((await browser.storage.local.get("settings")).settings);
+      const settings = onboardingSettings(
+        current,
+        { language: lang, label: providerById(form.templateId).label, provider: form.templateId, ...chosen },
         new Date(),
         () => ulid(),
+        added,
       );
       await browser.storage.local.set({ settings });
+      const id = settings.defaultModelId!;
+      if (id !== added?.id) {
+        const isNew = !current.models.some((m) => m.id === id);
+        const localBefore = added && current.localModelId === added.id ? added.localModelId : current.localModelId;
+        added = isNew ? { id, localModelId: localBefore } : undefined;
+      }
       await request({ type: "settings-changed" });
-      renderDone();
-    });
+      return true;
+    };
 
-    const titles = [L("欢迎", "Welcome"), L("隐私", "Privacy"), L("模型", "Model")];
+    const titles = [L("欢迎", "Welcome"), L("隐私", "Privacy"), L("模型", "Model"), L("试一试", "Try it")];
     const stepper = h(
       "ol",
       { className: "stepper", "aria-label": L("设置进度", "Setup progress"), "data-hb": "stepper" },
@@ -315,8 +349,8 @@ async function main(): Promise<void> {
         "p",
         { className: "lede" },
         L(
-          "三步：看看它能做什么，了解你的文字如何被处理，然后连接一个模型。解释会用上面选择的语言。",
-          "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.",
+          "看看它能做什么，了解你的文字如何被处理，连接一个模型，然后解释一句真实的话。解释会用上面选择的语言。",
+          "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.",
         ),
       ),
       specimen(),
@@ -355,24 +389,37 @@ async function main(): Promise<void> {
     const back = h("button", { type: "button", className: "btn", "data-hb": "back" }, L("上一步", "Back"));
     back.addEventListener("click", () => go(step - 1));
     const next = h("button", { type: "button", className: "btn primary", "data-hb": "next" }, L("下一步", "Next"));
-    // Next stays disabled on the privacy step until the notes are accepted.
+    // Next stays disabled on the privacy step until the notes are accepted, and while the model downloads or is being saved.
+    let saving = false;
     const syncNext = (): void => {
-      next.disabled = step === 1 && !consent.checked;
+      next.disabled =
+        (step === PRIVACY_STEP && !consent.checked) || (step === MODEL_STEP && (saving || (builtIn() && builtin.downloading)));
     };
     consent.addEventListener("change", syncNext);
-    next.addEventListener("click", () => {
-      if (!next.disabled) go(step + 1);
+    next.addEventListener("click", async () => {
+      if (step === MODEL_STEP) {
+        saving = true;
+        syncNext();
+        const saved = await save().finally(() => {
+          saving = false;
+          syncNext();
+        });
+        // Back may have been pressed while the browser asked for access.
+        if (!saved || step !== MODEL_STEP) return;
+      }
+      go(step + 1);
     });
-    syncNext();
     back.hidden = step === 0;
-    next.hidden = step === titles.length - 1;
-    finish.hidden = step !== titles.length - 1;
+    next.hidden = step === TRY_STEP;
+    // Setup ends in the history, where the look-up just made is.
+    const done = h("button", { type: "button", className: "btn primary", "data-hb": "done", hidden: step !== TRY_STEP }, L("完成", "Done"));
+    done.addEventListener("click", () => location.assign(browser.runtime.getURL("/library.html")));
 
     root.replaceChildren(
-      h("header", { className: "top" }, h("span", { className: "brand" }, "Harkback"), language),
+      h("header", { className: "top" }, h("span", { className: "brand" }, "Harkback"), step === TRY_STEP ? "" : language),
       stepper,
-      [welcome, privacy, connect][step]!,
-      h("div", { className: "finish" }, back, next, finish, result),
+      step === TRY_STEP ? tryPanel() : [welcome, privacy, connect][step]!,
+      h("div", { className: "finish" }, back, next, done, result),
     );
     sync();
   };
@@ -422,7 +469,7 @@ async function main(): Promise<void> {
       h(
         "p",
         { className: "sample-next" },
-        L("连接模型后，你读到的任何术语都能得到这样的解释。", "Connect a model below to get explanations like this for anything you read."),
+        L("连接模型后，你读到的任何术语都能得到这样的解释。", "Connect a model to get explanations like this for anything you read."),
       ),
     );
     toggle.addEventListener("click", () => {
@@ -450,65 +497,104 @@ async function main(): Promise<void> {
     );
   };
 
-  const renderDone = (): void => {
-    root.replaceChildren(
-      h("header", { className: "top" }, h("span", { className: "brand" }, "Harkback")),
+  // The sentence of the last step while it is shown. It is explained by the same card, model and records as text on a web page.
+  let sentence: HTMLElement | undefined;
+  let app: ContentApp | undefined;
+  /** Settled once the card knows the language and models just saved. */
+  let appReady: Promise<void> = Promise.resolve();
+  const startApp = (): void => {
+    if (!app) {
+      app = new ContentApp(browserRpc, import.meta.env.MODE === "e2e" ? "open" : "closed", {
+        url: SETUP_SOURCE.ids.url,
+        detect: () => SETUP_SOURCE,
+        root: () => sentence,
+        covers: (range) => sentence?.contains(range.startContainer) === true,
+      });
+      listenForTabMessages(app, () => step === TRY_STEP);
+    }
+    appReady = app.activate().catch(() => undefined);
+  };
+
+  const tryPanel = (): HTMLElement => {
+    const term = h("span", { className: "term" }, SETUP_SENTENCE.term);
+    sentence = h("blockquote", { lang: "en", dir: "ltr", "data-hb": "try-sentence" }, SETUP_SENTENCE.before, term, SETUP_SENTENCE.after);
+    const explain = h(
+      "button",
+      { type: "button", className: "btn primary", "data-hb": "try-explain" },
+      L("解释“{term}”", "Explain “{term}”", { term: SETUP_SENTENCE.term }),
+    );
+    explain.addEventListener("click", async () => {
+      await appReady;
+      if (!term.isConnected) return;
+      const range = document.createRange();
+      range.selectNodeContents(term);
+      app?.explain(range, { mode: "explain" });
+    });
+    return h(
+      "section",
+      { className: "panel", "data-hb": "panel-try" },
+      h("h2", {}, L("解释一句真实的话", "Explain a real sentence")),
       h(
-        "section",
-        { className: "done" },
-        h("h1", { "data-hb": "done" }, L("设置完成", "You're set up")),
-        h("p", { className: "lede" }, L("试一次：", "Try it once:")),
-        h(
-          "ol",
-          { className: "next" },
-          h(
-            "li",
-            {},
-            L("在 Chrome 中打开一篇 arXiv 论文，例如 ", "Open an arXiv paper in Chrome, for example "),
-            h("a", { href: "https://arxiv.org/abs/1706.03762", target: "_blank", rel: "noopener" }, "Attention Is All You Need"),
-            L("。", "."),
-          ),
-          h("li", {}, L("拖动选中一个想让它解释的词或短语。", "Drag to select a word or phrase you want explained.")),
-          h(
-            "li",
-            {},
-            L("点选区旁边的「解释」按钮，或按 ", "Click the Explain button next to your selection, or press "),
-            h("kbd", {}, "Alt"),
-            " + ",
-            h("kbd", {}, "Shift"),
-            " + ",
-            h("kbd", {}, "E"),
-            L("。", "."),
-          ),
+        "p",
+        { className: "hint" },
+        L(
+          "由你刚连接的模型回答。也可以选中句中的其他词，再点「解释」。",
+          "The model you just connected answers. You can also select any other words in it and click Explain.",
         ),
+      ),
+      h(
+        "figure",
+        { className: "try" },
+        sentence,
+        h("cite", { dir: "ltr" }, `${SETUP_SOURCE.title}, arXiv ${SETUP_SOURCE.ids.arxiv}`),
+        explain,
+      ),
+      h("h2", {}, L("在你自己的页面上", "On your own pages")),
+      h(
+        "ul",
+        { className: "notes" },
         h(
-          "p",
+          "li",
           {},
-          h("a", { href: browser.runtime.getURL("/library.html") }, L("查看历史与搜索", "History and search")),
-          " · ",
-          h("a", { href: browser.runtime.getURL("/options.html") }, L("打开设置", "Open settings")),
-        ),
-        h(
-          "p",
-          { className: "hint" },
           L(
-            "设置里还可以添加更多模型、按网站调整、扫描版 PDF、复习和数据导出。",
-            "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.",
+            "arXiv 论文自动可用；你解释过的术语，几天后再次出现时会加下划线。试试：",
+            "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ",
           ),
+          h("a", { href: "https://arxiv.org/abs/2004.05150", target: "_blank", rel: "noopener" }, "Longformer"),
+        ),
+        h("li", {}, L("在其他网页上，先点工具栏中的 Harkback 按钮。", "On any other page, click the Harkback toolbar button first.")),
+        h(
+          "li",
+          {},
+          L("解释选中内容的快捷键：", "Shortcut to explain a selection: "),
+          h("kbd", {}, "Alt"),
+          " + ",
+          h("kbd", {}, "Shift"),
+          " + ",
+          h("kbd", {}, "E"),
         ),
         h(
-          "p",
-          { className: "lede" },
+          "li",
+          {},
           L(
             "PDF 也可以读：在 PDF 页面点工具栏按钮，arXiv 的论文会打开 HTML 版本，其他 PDF 会在 Harkback 的阅读页中打开。本地 PDF 需要两步授权：先在 chrome://extensions 中为 Harkback 开启「允许访问文件网址」，再在阅读页点「允许读取本地文件」。",
             'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.',
           ),
         ),
       ),
+      h("p", {}, h("a", { href: browser.runtime.getURL("/options.html") }, L("打开设置", "Open settings"))),
     );
   };
 
   render();
+  // The built-in model is offered to someone who has no model yet, and never moves the choices once they have been seen.
+  if (settings.models.length === 0) {
+    const state = await builtInState();
+    if (!modelStepSeen) {
+      offered = setupProviders(state);
+      form.templateId = offered[0]!.id;
+    }
+  }
 }
 
 void main();

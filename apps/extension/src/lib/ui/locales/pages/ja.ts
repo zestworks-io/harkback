@@ -82,7 +82,6 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "Cloud service": "クラウドサービス",
   "Test connection": "接続をテスト",
   "Connecting…": "接続中…",
-  "Finish setup": "セットアップを完了",
   "Please read and accept the notes above.": "上の注意事項を読んで同意してください。",
   "Enter a valid model address and model name.": "有効なモデルのアドレスとモデル名を入力してください。",
   "Access to the model address is required.": "モデルのアドレスへのアクセス許可が必要です。",
@@ -101,12 +100,6 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "You've met this term": "以前に出会った用語です",
   "You read about it in 2106.09685 three weeks ago. Harkback marks it in new papers and brings back what you understood then.":
     "3 週間前に 2106.09685 でこの用語を読みました。Harkback は新しい論文でもこの用語に印を付け、そのとき理解した内容を呼び戻します。",
-  "You're set up": "セットアップが完了しました",
-  "Try it once:": "試してみましょう：",
-  "Open an arXiv paper in Chrome, for example ": "Chrome で arXiv の論文を開きます。例：",
-  "Drag to select a word or phrase you want explained.": "解説してほしい単語やフレーズをドラッグして選択します。",
-  "Click the Explain button next to your selection, or press ": "選択範囲の横に出る「解説」ボタンをクリックするか、次のキーを押します：",
-  ".": "。",
   "History and search": "履歴と検索",
   "Open settings": "設定を開く",
   'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.':
@@ -211,7 +204,7 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "{n} days": "{n} 日",
   "Backed up.": "バックアップしました。",
   "Backup failed: ": "バックアップに失敗しました：",
-  "Connected. {n} models available.": "接続しました。利用可能なモデルは {n} 件です。",
+  "Connected. {n#one=# model|other=# models} available.": "接続しました。利用可能なモデルは {n} 件です。",
   "The API key is invalid or lacks permission.": "API キーが無効か、権限がありません。",
   "Ollama rejected the extension's origin. Set OLLAMA_ORIGINS, then restart Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}":
     "Ollama が拡張機能のオリジンを拒否しました。OLLAMA_ORIGINS を設定してから Ollama を再起動してください：\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}",
@@ -299,8 +292,6 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "Example only: no model was called": "例です。モデルは呼び出されていません",
   "A low-rank adapter (LoRA) freezes the pretrained weights and trains two small matrices beside them, so only a tiny fraction of the parameters changes.":
     "低ランクアダプター（LoRA）は、事前学習済みの重みを固定し、その横で 2 つの小さな行列だけを学習します。そのため変わるパラメーターはごく一部です。",
-  "Connect a model below to get explanations like this for anything you read.":
-    "下でモデルを接続すると、読んだものすべてにこのような解説が付きます。",
   "Try it first": "まず試す",
   "Click the underlined term to see what an explanation looks like.": "下線の付いた用語をクリックすると、解説の見た目を確認できます。",
   "Model idle timeout (seconds)": "モデルの無応答タイムアウト（秒）",
@@ -373,20 +364,16 @@ export const pages_ja: Readonly<Record<string, string>> = {
   "Download model": "モデルをダウンロード",
   "Runs on this computer, with no address or API key. Works best in English, Spanish and Japanese.":
     "このコンピューター上で動作し、アドレスや API キーは不要です。英語・スペイン語・日本語で最も良く動作します。",
-  "Ships with Chrome, nothing to set up": "Chrome に付属、設定は不要です",
+  "On this computer, no key": "このコンピューター上で動作、キー不要",
   "Get Chrome's built-in model ready first, or pick another service.":
     "まず Chrome 内蔵モデルを使える状態にするか、別のサービスを選んでください。",
   Welcome: "ようこそ",
   "Setup progress": "セットアップの進捗",
-  "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.":
-    "3 ステップ：できることを確認し、テキストの扱われ方を確認してから、モデルを接続します。解説は上で選んだ言語で書かれます。",
   "Ollama and Chrome's built-in model keep text on this computer; cloud services need an API key.":
     "Ollama と Chrome 内蔵モデルはテキストをこのコンピューターの外に送りません。クラウドサービスには API キーが必要です。",
   "You can add more models and change options later in Settings.": "モデルの追加やオプションの変更は、あとから設定で行えます。",
   Back: "戻る",
   Next: "次へ",
-  "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.":
-    "設定では、追加のモデル、サイト別ルール、スキャンした PDF、復習、データの書き出しも使えます。",
   "+ Regional research sites": "+ 各地域の研究サイト",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "各地域の研究サイト：CNKI、J-STAGE、CiNii、KCI、SciELO、Redalyc、HAL。これらも自動でスキャンされます。",
@@ -486,4 +473,18 @@ export const pages_ja: Readonly<Record<string, string>> = {
     "用語の検出はお使いのコンピューター上で行われます。「解説」か「スキャン」を押さない限り、ページの文章はどこにも送信されません。このあとブラウザが、このサイトで Harkback を許可するか尋ねます。",
   "Not now": "今はしない",
   "Explain a figure": "図を解説",
+  "Try it": "試す",
+  "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.":
+    "できることとテキストの扱われ方を確認し、モデルを接続してから、実際の文を解説してみます。解説は上で選んだ言語で書かれます。",
+  "Connect a model to get explanations like this for anything you read.":
+    "モデルを接続すると、読んだものすべてにこのような解説が付きます。",
+  "Explain “{term}”": "「{term}」を解説",
+  "Explain a real sentence": "実際の文を解説する",
+  "The model you just connected answers. You can also select any other words in it and click Explain.":
+    "いま接続したモデルが答えます。文中のほかの語を選択して「解説」をクリックすることもできます。",
+  "On your own pages": "普段読むページで",
+  "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ":
+    "arXiv の論文は自動で使えます。解説した用語は、数日後に再び出てくると下線が付きます。例：",
+  "On any other page, click the Harkback toolbar button first.": "ほかのページでは、まずツールバーの Harkback ボタンをクリックします。",
+  "Shortcut to explain a selection: ": "選択範囲を解説するショートカット：",
 };

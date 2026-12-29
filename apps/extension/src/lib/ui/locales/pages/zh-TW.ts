@@ -82,7 +82,6 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "Cloud service": "雲端服務",
   "Test connection": "測試連線",
   "Connecting…": "連線中…",
-  "Finish setup": "完成設定",
   "Please read and accept the notes above.": "請先閱讀並同意上方說明。",
   "Enter a valid model address and model name.": "請輸入有效的模型位址和模型名稱。",
   "Access to the model address is required.": "需要允許存取模型位址。",
@@ -101,12 +100,6 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "You've met this term": "你見過這個術語",
   "You read about it in 2106.09685 three weeks ago. Harkback marks it in new papers and brings back what you understood then.":
     "三週前你在 2106.09685 讀過它。Harkback 會在新論文中標出它，並帶回你當時的理解。",
-  "You're set up": "設定完成",
-  "Try it once:": "試一次：",
-  "Open an arXiv paper in Chrome, for example ": "在 Chrome 中開啟一篇 arXiv 論文，例如 ",
-  "Drag to select a word or phrase you want explained.": "拖曳選取想要解釋的字詞或片語。",
-  "Click the Explain button next to your selection, or press ": "按一下選取範圍旁的「解釋」按鈕，或按 ",
-  ".": "。",
   "History and search": "歷史與搜尋",
   "Open settings": "開啟設定",
   'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.':
@@ -209,7 +202,7 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "{n} days": "{n} 天",
   "Backed up.": "已備份。",
   "Backup failed: ": "備份失敗：",
-  "Connected. {n} models available.": "連線成功，共有 {n} 個可用模型。",
+  "Connected. {n#one=# model|other=# models} available.": "連線成功，共有 {n} 個可用模型。",
   "The API key is invalid or lacks permission.": "API 金鑰無效或沒有權限。",
   "Ollama rejected the extension's origin. Set OLLAMA_ORIGINS, then restart Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}":
     "Ollama 拒絕了擴充功能的來源。請設定 OLLAMA_ORIGINS 後重新啟動 Ollama：\nmacOS：{mac}\nLinux：{linux}\nWindows：{windows}",
@@ -292,7 +285,6 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "Example only: no model was called": "僅為範例：未呼叫任何模型",
   "A low-rank adapter (LoRA) freezes the pretrained weights and trains two small matrices beside them, so only a tiny fraction of the parameters changes.":
     "低秩適配器（LoRA）會凍結預訓練權重，只在旁邊訓練兩個小矩陣，所以只有極小一部分參數會改變。",
-  "Connect a model below to get explanations like this for anything you read.": "連接模型後，你讀到的任何術語都能得到這樣的解釋。",
   "Try it first": "先試一試",
   "Click the underlined term to see what an explanation looks like.": "按一下有底線的術語，看看解釋長什麼樣子。",
   "Model idle timeout (seconds)": "模型停頓逾時（秒）",
@@ -364,19 +356,15 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
   "Download model": "下載模型",
   "Runs on this computer, with no address or API key. Works best in English, Spanish and Japanese.":
     "在這台電腦上執行，不需要位址和 API 金鑰。英文、西班牙文、日文效果最好。",
-  "Ships with Chrome, nothing to set up": "Chrome 內建，無需設定",
+  "On this computer, no key": "在這台電腦上執行，無需金鑰",
   "Get Chrome's built-in model ready first, or pick another service.": "請先讓 Chrome 的內建模型可用，或選擇其他服務。",
   Welcome: "歡迎",
   "Setup progress": "設定進度",
-  "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.":
-    "三個步驟：看看它能做什麼，了解你的文字如何被處理，然後連接一個模型。解釋會使用上面選擇的語言。",
   "Ollama and Chrome's built-in model keep text on this computer; cloud services need an API key.":
     "Ollama 和 Chrome 內建模型不會把文字傳出這台電腦；雲端服務需要 API 金鑰。",
   "You can add more models and change options later in Settings.": "更多模型和選項可以之後在設定中新增。",
   Back: "上一步",
   Next: "下一步",
-  "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.":
-    "設定裡還有更多：其他模型、各網站規則、掃描版 PDF、複習和資料匯出。",
   "+ Regional research sites": "+ 各地區的研究網站",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "各地區的研究網站：中國知網（CNKI）、J-STAGE、CiNii、KCI、SciELO、Redalyc 與 HAL，同樣自動掃描。",
@@ -475,4 +463,17 @@ export const pages_zhTW: Readonly<Record<string, string>> = {
     "查找這些術語只在你的電腦上進行。除非你按「解釋」或「掃描」，頁面文字不會傳送到任何地方。接下來瀏覽器會請你允許 Harkback 存取這個網站。",
   "Not now": "以後再說",
   "Explain a figure": "解釋圖表",
+  "Try it": "試一試",
+  "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.":
+    "看看它能做什麼，了解你的文字如何被處理，連接一個模型，然後解釋一句真實的話。解釋會使用上面選擇的語言。",
+  "Connect a model to get explanations like this for anything you read.": "連接模型後，你讀到的任何術語都能得到這樣的解釋。",
+  "Explain “{term}”": "解釋「{term}」",
+  "Explain a real sentence": "解釋一句真實的話",
+  "The model you just connected answers. You can also select any other words in it and click Explain.":
+    "由你剛連接的模型回答。也可以選取句中的其他字詞，再按「解釋」。",
+  "On your own pages": "在你自己的頁面上",
+  "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ":
+    "arXiv 論文自動可用，你解釋過的術語幾天後再次出現時會加底線。試試：",
+  "On any other page, click the Harkback toolbar button first.": "在其他網頁上，先按工具列中的 Harkback 按鈕。",
+  "Shortcut to explain a selection: ": "解釋選取內容的快速鍵：",
 };

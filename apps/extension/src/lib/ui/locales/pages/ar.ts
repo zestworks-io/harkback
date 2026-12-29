@@ -83,7 +83,6 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "Cloud service": "خدمة سحابية",
   "Test connection": "اختبار الاتصال",
   "Connecting…": "جارٍ الاتصال…",
-  "Finish setup": "إنهاء الإعداد",
   "Please read and accept the notes above.": "يرجى قراءة الملاحظات أعلاه وقبولها.",
   "Enter a valid model address and model name.": "أدخل عنوان نموذج واسم نموذج صالحين.",
   "Access to the model address is required.": "الوصول إلى عنوان النموذج مطلوب.",
@@ -102,12 +101,6 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "You've met this term": "سبق أن صادفتَ هذا المصطلح",
   "You read about it in 2106.09685 three weeks ago. Harkback marks it in new papers and brings back what you understood then.":
     "قرأتَ عنه في 2106.09685 قبل ثلاثة أسابيع. يضع Harkback علامة عليه في الأوراق الجديدة ويُعيد إليك ما فهمتَه حينها.",
-  "You're set up": "اكتمل الإعداد",
-  "Try it once:": "جرّبه مرة واحدة:",
-  "Open an arXiv paper in Chrome, for example ": "افتح ورقة من arXiv في Chrome، مثلًا ",
-  "Drag to select a word or phrase you want explained.": "اسحب لتحديد كلمة أو عبارة تريد شرحها.",
-  "Click the Explain button next to your selection, or press ": "انقر زر «اشرح» بجوار تحديدك، أو اضغط ",
-  ".": ".",
   "History and search": "السجل والبحث",
   "Open settings": "فتح الإعدادات",
   'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.':
@@ -211,14 +204,14 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "{n} days": "{n#one=يوم واحد|two=يومان|few=# أيام|many=# يومًا|other=# يوم}",
   "Backed up.": "تم النسخ الاحتياطي.",
   "Backup failed: ": "فشل النسخ الاحتياطي: ",
-  "Connected. {n} models available.": "تم الاتصال. يتوفر {n#one=نموذج واحد|two=نموذجان|few=# نماذج|many=# نموذجًا|other=# نموذج}.",
+  "Connected. {n#one=# model|other=# models} available.":
+    "تم الاتصال. يتوفر {n#one=نموذج واحد|two=نموذجان|few=# نماذج|many=# نموذجًا|other=# نموذج}.",
   "The API key is invalid or lacks permission.": "مفتاح API غير صالح أو لا يملك الصلاحية.",
   "Ollama rejected the extension's origin. Set OLLAMA_ORIGINS, then restart Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}":
     "رفض Ollama أصل الإضافة. اضبط OLLAMA_ORIGINS ثم أعد تشغيل Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}",
   "Invalid address: non-local addresses must use https.": "عنوان غير صالح: يجب أن تستخدم العناوين غير المحلية https.",
   "The service returned an error (HTTP {status}).": "أعادت الخدمة خطأ (HTTP {status}).",
-  "Cannot reach this address. For Ollama, make sure it is running.":
-    "تعذّر الوصول إلى هذا العنوان. إن كنت تستخدم Ollama فتأكد من أنه يعمل.",
+  "Cannot reach this address. For Ollama, make sure it is running.": "تعذّر الوصول إلى هذا العنوان. إن كنت تستخدم Ollama فتأكد من أنه يعمل.",
   "Harkback: scan this page": "Harkback: افحص هذه الصفحة",
   "{n} to review": "{n} للمراجعة",
   "When you ask for an explanation, the selected text, its paragraph, the section and the page title are sent to the model service you choose, under that provider's terms.":
@@ -298,7 +291,6 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "Example only: no model was called": "مثال فقط: لم يُستدعَ أي نموذج",
   "A low-rank adapter (LoRA) freezes the pretrained weights and trains two small matrices beside them, so only a tiny fraction of the parameters changes.":
     "يجمّد المحوّل منخفض الرتبة (LoRA) الأوزان المدرَّبة مسبقًا ويدرّب مصفوفتين صغيرتين بجانبها، فلا يتغير سوى جزء ضئيل جدًا من المعاملات.",
-  "Connect a model below to get explanations like this for anything you read.": "اربط نموذجًا أدناه لتحصل على شروح كهذه لأي شيء تقرؤه.",
   "Try it first": "جرّبه أولًا",
   "Click the underlined term to see what an explanation looks like.": "انقر المصطلح الذي تحته خط لترى شكل الشرح.",
   "Model idle timeout (seconds)": "مهلة خمول النموذج (بالثواني)",
@@ -371,19 +363,15 @@ export const pages_ar: Readonly<Record<string, string>> = {
   "Download model": "تنزيل النموذج",
   "Runs on this computer, with no address or API key. Works best in English, Spanish and Japanese.":
     "يعمل على هذا الحاسوب، دون عنوان أو مفتاح API. يعمل بأفضل صورة مع الإنجليزية والإسبانية واليابانية.",
-  "Ships with Chrome, nothing to set up": "مضمَّن في Chrome ولا يحتاج إلى أي إعداد",
+  "On this computer, no key": "على هذا الحاسوب، بلا مفتاح",
   "Get Chrome's built-in model ready first, or pick another service.": "جهّز نموذج Chrome المضمَّن أولًا، أو اختر خدمة أخرى.",
   Welcome: "مرحبًا",
   "Setup progress": "تقدّم الإعداد",
-  "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.":
-    "ثلاث خطوات: اطّلع على ما يفعله، ثم على كيفية التعامل مع نصّك، ثم اربط نموذجًا. تستخدم الشروح اللغة المختارة أعلاه.",
   "Ollama and Chrome's built-in model keep text on this computer; cloud services need an API key.":
     "يُبقي كل من Ollama ونموذج Chrome المضمَّن النص على هذا الحاسوب؛ أما الخدمات السحابية فتحتاج إلى مفتاح API.",
   "You can add more models and change options later in Settings.": "يمكنك إضافة المزيد من النماذج وتغيير الخيارات لاحقًا من الإعدادات.",
   Back: "رجوع",
   Next: "التالي",
-  "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.":
-    "في الإعدادات المزيد: نماذج إضافية، وقواعد لكل موقع، وملفات PDF الممسوحة ضوئيًا، والمراجعة، وتصدير البيانات.",
   "+ Regional research sites": "+ مواقع بحثية إقليمية",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "المواقع البحثية الإقليمية: CNKI وJ-STAGE وCiNii وKCI وSciELO وRedalyc وHAL، وتُفحص هي أيضًا تلقائيًا.",
@@ -483,4 +471,17 @@ export const pages_ar: Readonly<Record<string, string>> = {
     "يجري البحث عنها على جهازك: لا يُرسَل أي نص من الصفحة إلى أي مكان إلا إذا ضغطت «اشرح» أو «افحص». بعد ذلك سيطلب منك المتصفح السماح لـ Harkback بالعمل في هذا الموقع.",
   "Not now": "ليس الآن",
   "Explain a figure": "شرح شكل",
+  "Try it": "جرّبه",
+  "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.":
+    "اطّلع على ما يفعله وعلى كيفية التعامل مع نصّك، ثم اربط نموذجًا، ثم اشرح جملة حقيقية. تستخدم الشروح اللغة المختارة أعلاه.",
+  "Connect a model to get explanations like this for anything you read.": "اربط نموذجًا لتحصل على شروح كهذه لأي شيء تقرؤه.",
+  "Explain “{term}”": "اشرح «{term}»",
+  "Explain a real sentence": "اشرح جملة حقيقية",
+  "The model you just connected answers. You can also select any other words in it and click Explain.":
+    "يجيب النموذج الذي ربطتَه للتو. يمكنك أيضًا تحديد أي كلمات أخرى في الجملة ثم النقر على «اشرح».",
+  "On your own pages": "في صفحاتك أنت",
+  "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ":
+    "تعمل أوراق arXiv تلقائيًا، ويوضع خط تحت المصطلح الذي شُرح لك عندما يظهر مرة أخرى بعد بضعة أيام. جرّب: ",
+  "On any other page, click the Harkback toolbar button first.": "في أي صفحة أخرى، انقر أولًا زر Harkback في شريط الأدوات.",
+  "Shortcut to explain a selection: ": "اختصار شرح النص المحدد: ",
 };

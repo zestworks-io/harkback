@@ -34,6 +34,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        /* The height of the language menu, which the last step does not have. */
+        min-height: 32px;
         margin-bottom: 56px;
       }
       .brand {
@@ -79,17 +81,25 @@
         align-items: start;
         margin: 0 0 64px;
       }
-      .specimen blockquote {
+      .specimen blockquote,
+      .try blockquote {
         margin: 0;
         font: 21px/1.65 var(--serif);
         color: var(--fg);
       }
-      .specimen cite {
+      .specimen cite,
+      .try cite {
         display: block;
         margin-top: 12px;
         font: 13px/1.4 var(--sans);
         font-style: normal;
         color: var(--muted);
+      }
+      .try {
+        margin: 0 0 48px;
+      }
+      .try .btn {
+        margin-top: 20px;
       }
       .sample {
         margin: -32px 0 56px;
@@ -233,8 +243,8 @@
       .panel {
         min-height: 280px;
       }
-      .more-in-settings {
-        margin: 8px 0 0;
+      .hint.more-in-settings {
+        margin: 20px 0 0;
       }
       h2 {
         font-size: 20px;
@@ -254,7 +264,8 @@
         font-size: 14px;
       }
       .notes li {
-        padding: 9px 0 9px 20px;
+        padding-block: 9px;
+        padding-inline-start: 20px;
         position: relative;
         border-bottom: 1px solid var(--border);
       }
@@ -493,9 +504,6 @@
         margin: 0;
       }
 
-      .done h1 {
-        margin-top: 8px;
-      }
       kbd {
         font: 600 13px var(--mono);
         border: 1px solid var(--border);
@@ -504,28 +512,6 @@
         padding: 1px 6px;
         background: var(--card);
       }
-      .next {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 32px;
-        counter-reset: n;
-        max-width: 34em;
-      }
-      .next li {
-        counter-increment: n;
-        padding: 12px 0 12px 36px;
-        position: relative;
-        border-top: 1px solid var(--border);
-      }
-      .next li::before {
-        content: counter(n);
-        position: absolute;
-        inset-inline-start: 0;
-        top: 12px;
-        font-weight: 600;
-        color: var(--accent);
-      }
-
       @media (max-width: 640px) {
         main {
           padding: 24px 16px 64px;
@@ -538,7 +524,8 @@
           gap: 12px;
           margin: 0 0 44px;
         }
-        .specimen blockquote {
+        .specimen blockquote,
+        .try blockquote {
           font-size: 18px;
         }
         .margin-note {

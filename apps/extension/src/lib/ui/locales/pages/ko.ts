@@ -82,7 +82,6 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "Cloud service": "클라우드 서비스",
   "Test connection": "연결 테스트",
   "Connecting…": "연결 중…",
-  "Finish setup": "설정 완료",
   "Please read and accept the notes above.": "위의 안내를 읽고 동의해 주세요.",
   "Enter a valid model address and model name.": "올바른 모델 주소와 모델 이름을 입력하세요.",
   "Access to the model address is required.": "모델 주소에 대한 접근 권한이 필요합니다.",
@@ -101,12 +100,6 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "You've met this term": "전에 만난 용어입니다",
   "You read about it in 2106.09685 three weeks ago. Harkback marks it in new papers and brings back what you understood then.":
     "3주 전에 2106.09685에서 이 용어를 읽었습니다. Harkback은 새 논문에서도 이 용어를 표시하고 그때 이해한 내용을 다시 보여줍니다.",
-  "You're set up": "설정이 완료되었습니다",
-  "Try it once:": "한번 해 보세요:",
-  "Open an arXiv paper in Chrome, for example ": "Chrome에서 arXiv 논문을 엽니다. 예: ",
-  "Drag to select a word or phrase you want explained.": "설명이 필요한 단어나 구절을 드래그해서 선택합니다.",
-  "Click the Explain button next to your selection, or press ": "선택 영역 옆에 나타나는 '설명' 버튼을 클릭하거나 ",
-  ".": " 키를 누르세요.",
   "History and search": "기록 및 검색",
   "Open settings": "설정 열기",
   'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.':
@@ -210,7 +203,7 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "{n} days": "{n}일",
   "Backed up.": "백업했습니다.",
   "Backup failed: ": "백업에 실패했습니다: ",
-  "Connected. {n} models available.": "연결되었습니다. 사용 가능한 모델이 {n}개 있습니다.",
+  "Connected. {n#one=# model|other=# models} available.": "연결되었습니다. 사용 가능한 모델이 {n}개 있습니다.",
   "The API key is invalid or lacks permission.": "API 키가 유효하지 않거나 권한이 없습니다.",
   "Ollama rejected the extension's origin. Set OLLAMA_ORIGINS, then restart Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}":
     "Ollama가 확장 프로그램의 출처를 거부했습니다. OLLAMA_ORIGINS를 설정한 다음 Ollama를 다시 시작하세요:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}",
@@ -296,8 +289,6 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "Example only: no model was called": "예시입니다. 모델을 호출하지 않았습니다",
   "A low-rank adapter (LoRA) freezes the pretrained weights and trains two small matrices beside them, so only a tiny fraction of the parameters changes.":
     "저순위 어댑터(LoRA)는 사전 학습된 가중치를 고정하고 그 옆에 작은 행렬 두 개만 학습하므로, 바뀌는 매개변수는 아주 일부입니다.",
-  "Connect a model below to get explanations like this for anything you read.":
-    "아래에서 모델을 연결하면 읽는 모든 내용에 이런 설명을 받을 수 있습니다.",
   "Try it first": "먼저 해 보기",
   "Click the underlined term to see what an explanation looks like.": "밑줄 친 용어를 클릭하면 설명이 어떻게 보이는지 확인할 수 있습니다.",
   "Model idle timeout (seconds)": "모델 유휴 제한 시간(초)",
@@ -370,20 +361,16 @@ export const pages_ko: Readonly<Record<string, string>> = {
   "Download model": "모델 내려받기",
   "Runs on this computer, with no address or API key. Works best in English, Spanish and Japanese.":
     "이 컴퓨터에서 실행되며 주소나 API 키가 필요 없습니다. 영어, 스페인어, 일본어에서 가장 잘 작동합니다.",
-  "Ships with Chrome, nothing to set up": "Chrome에 포함, 설정 불필요",
+  "On this computer, no key": "이 컴퓨터에서 실행, 키 불필요",
   "Get Chrome's built-in model ready first, or pick another service.":
     "먼저 Chrome 내장 모델을 사용할 수 있게 하거나 다른 서비스를 고르세요.",
   Welcome: "시작",
   "Setup progress": "설정 진행 상황",
-  "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.":
-    "세 단계: 무엇을 하는지 보고, 텍스트가 어떻게 처리되는지 확인한 다음 모델을 연결합니다. 설명은 위에서 고른 언어로 표시됩니다.",
   "Ollama and Chrome's built-in model keep text on this computer; cloud services need an API key.":
     "Ollama와 Chrome 내장 모델은 텍스트를 이 컴퓨터 밖으로 보내지 않습니다. 클라우드 서비스에는 API 키가 필요합니다.",
   "You can add more models and change options later in Settings.": "모델 추가와 다른 옵션은 나중에 설정에서 바꿀 수 있습니다.",
   Back: "이전",
   Next: "다음",
-  "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.":
-    "설정에는 추가 모델, 사이트별 규칙, 스캔한 PDF, 복습, 데이터 내보내기도 있습니다.",
   "+ Regional research sites": "+ 지역별 연구 사이트",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "지역별 연구 사이트: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc, HAL. 이 사이트들도 자동으로 스캔됩니다.",
@@ -483,4 +470,17 @@ export const pages_ko: Readonly<Record<string, string>> = {
     "용어 찾기는 내 컴퓨터에서 이루어집니다. '설명'이나 '스캔'을 누르지 않는 한 페이지 텍스트는 어디로도 전송되지 않습니다. 이어서 브라우저가 이 사이트에서 Harkback을 허용할지 묻습니다.",
   "Not now": "나중에",
   "Explain a figure": "그림 설명",
+  "Try it": "사용해 보기",
+  "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.":
+    "무엇을 하는지, 텍스트가 어떻게 처리되는지 확인하고 모델을 연결한 다음 실제 문장을 설명해 봅니다. 설명은 위에서 고른 언어로 표시됩니다.",
+  "Connect a model to get explanations like this for anything you read.": "모델을 연결하면 읽는 모든 내용에 이런 설명을 받을 수 있습니다.",
+  "Explain “{term}”": "‘{term}’ 설명",
+  "Explain a real sentence": "실제 문장 설명해 보기",
+  "The model you just connected answers. You can also select any other words in it and click Explain.":
+    "방금 연결한 모델이 답합니다. 문장에서 다른 단어를 선택하고 '설명'을 클릭해도 됩니다.",
+  "On your own pages": "내가 읽는 페이지에서",
+  "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ":
+    "arXiv 논문에서는 자동으로 작동하며, 설명을 본 용어가 며칠 뒤 다시 나오면 밑줄이 표시됩니다. 예: ",
+  "On any other page, click the Harkback toolbar button first.": "다른 페이지에서는 먼저 도구 모음의 Harkback 버튼을 클릭하세요.",
+  "Shortcut to explain a selection: ": "선택 영역을 설명하는 단축키: ",
 };

@@ -1,4 +1,5 @@
 import type { Request } from "./messages";
+import { SETUP_SOURCE } from "../pages/setup-source";
 
 export interface SenderInfo {
   id?: string;
@@ -8,25 +9,35 @@ export interface SenderInfo {
   reader?: boolean;
 }
 
-export type SenderKind = "content" | "page" | "reader";
+/** `setup`: the setup page, whose last step explains a sentence with the same card as a web page. */
+export type SenderKind = "content" | "page" | "reader" | "setup";
 
 /** Extension pages are identified by URL; content scripts by the tab they run in. Anything else is ignored. */
 export function senderKind(sender: SenderInfo, extensionId: string, extensionOrigin: string): SenderKind | null {
   if (sender.id !== extensionId) return null;
-  if (sender.url !== undefined && sender.url.startsWith(`${extensionOrigin}/`))
-    return isReaderUrl(sender.url, extensionOrigin) ? "reader" : "page";
+  if (sender.url !== undefined && sender.url.startsWith(`${extensionOrigin}/`)) {
+    if (isPage(sender.url, extensionOrigin, READER_PATH)) return "reader";
+    return isPage(sender.url, extensionOrigin, SETUP_PATH) ? "setup" : "page";
+  }
   if (sender.tab?.id !== undefined) return "content";
   return null;
 }
 
 const READER_PATH = "/reader.html";
+const SETUP_PATH = "/onboarding.html";
 
-function isReaderUrl(url: string, extensionOrigin: string): boolean {
+function isPage(url: string, extensionOrigin: string, path: string): boolean {
   const rest = url.slice(extensionOrigin.length);
-  return rest === READER_PATH || rest.startsWith(`${READER_PATH}?`) || rest.startsWith(`${READER_PATH}#`);
+  return rest === path || rest.startsWith(`${path}?`) || rest.startsWith(`${path}#`);
 }
 
-/** The PDF the reader page shows: site rules, source ids and history refer to it, not to the extension page. */
+/** The address site rules and history refer to: what the reader and the setup page show, not the extension page itself. */
+export function documentUrl(kind: SenderKind | null, url: string | undefined): string {
+  if (kind === "reader") return readerSource(url);
+  return kind === "setup" ? SETUP_SOURCE.ids.url : (url ?? "");
+}
+
+/** The PDF the reader page shows. */
 export function readerSource(readerUrl: string | undefined): string {
   if (!readerUrl) return "";
   try {
@@ -62,5 +73,7 @@ const EVERYWHERE = new Set<Request["type"]>(["mark-normal"]);
 
 export function allowed(type: Request["type"], kind: SenderKind): boolean {
   if (EVERYWHERE.has(type)) return true;
+  // The setup page explains like a web page, and also saves the settings it asks for.
+  if (kind === "setup" && type === "settings-changed") return true;
   return kind === "page" ? PAGE_ONLY.has(type) : !PAGE_ONLY.has(type);
 }

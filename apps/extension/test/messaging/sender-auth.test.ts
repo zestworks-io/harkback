@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowed, readerSource, senderKind } from "../../src/lib/messaging/sender-auth";
+import { allowed, documentUrl, readerSource, senderKind } from "../../src/lib/messaging/sender-auth";
 
 const ID = "abcdefghijklmnopabcdefghijklmnop";
 const ORIGIN = `chrome-extension://${ID}`;
@@ -21,6 +21,25 @@ describe("senderKind", () => {
     expect(senderKind({ id: ID, tab: { id: 1 }, url: `${ORIGIN}/reader.html.evil` }, ID, ORIGIN)).toBe("page");
     // A web page cannot pass as the reader by naming its path the same.
     expect(senderKind({ id: ID, tab: { id: 1 }, url: "https://a.com/reader.html?src=x" }, ID, ORIGIN)).toBe("content");
+  });
+});
+
+describe("the setup page", () => {
+  it("is told apart from other extension pages, and explains for the paper it quotes", () => {
+    const kind = senderKind({ id: ID, tab: { id: 1 }, url: `${ORIGIN}/onboarding.html` }, ID, ORIGIN);
+    expect(kind).toBe("setup");
+    expect(documentUrl(kind, `${ORIGIN}/onboarding.html`)).toBe("https://arxiv.org/abs/1706.03762");
+    expect(senderKind({ id: ID, tab: { id: 1 }, url: "https://a.com/onboarding.html" }, ID, ORIGIN)).toBe("content");
+    expect(documentUrl("content", "https://a.com/")).toBe("https://a.com/");
+  });
+
+  it("may explain and save its settings, and nothing else an extension page may do", () => {
+    expect(allowed("page-info", "setup")).toBe(true);
+    expect(allowed("action", "setup")).toBe(true);
+    expect(allowed("settings-changed", "setup")).toBe(true);
+    expect(allowed("settings-changed", "content")).toBe(false);
+    expect(allowed("delete-encounter", "setup")).toBe(false);
+    expect(allowed("import-events", "setup")).toBe(false);
   });
 });
 

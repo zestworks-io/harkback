@@ -52,7 +52,7 @@ import { RateLimiter, type RateResult } from "../lib/models/rate-limit";
 import { handleRequest, type RequestDeps } from "../lib/messaging/requests";
 import { fetchAsDataUrl, openReader, type OpenDeps } from "../lib/pdf/open";
 import { putHandoff, sweepHandoffs } from "../lib/pdf/handoff";
-import { allowed, readerSource, senderKind } from "../lib/messaging/sender-auth";
+import { allowed, documentUrl, senderKind } from "../lib/messaging/sender-auth";
 import { explainLanguageOf, withDefaults, type ModelConfig, type Settings } from "../lib/storage/settings";
 import { effectiveRule, hostPermissionPatterns, originPattern, sensitiveBySiteRule } from "../lib/source/site-rules";
 import { arxivHtmlUrl } from "../lib/source/source-id";
@@ -169,9 +169,7 @@ export default defineBackground(() => {
   function handleExplainPort(port: Browser.runtime.Port): void {
     const tabKey = String(port.sender?.tab?.id ?? -1);
     const incognito = port.sender?.tab?.incognito === true;
-    const senderUrl = port.sender?.url ?? port.sender?.tab?.url ?? "";
-    // Site rules and history refer to the PDF the reader shows, not to the reader page.
-    const url = senderKind(port.sender ?? {}, browser.runtime.id, extensionOrigin) === "reader" ? readerSource(senderUrl) : senderUrl;
+    const url = documentUrl(senderKind(port.sender ?? {}, browser.runtime.id, extensionOrigin), port.sender?.url ?? port.sender?.tab?.url);
     // One controller per model call, so Stop ends the current answer and a later question starts fresh.
     let active: AbortController | null = null;
     const begin = (): AbortSignal => (active = new AbortController()).signal;
@@ -402,7 +400,7 @@ export default defineBackground(() => {
   browser.runtime.onConnect.addListener((port) => {
     if (port.name !== "explain") return;
     const kind = senderKind(port.sender ?? {}, browser.runtime.id, extensionOrigin);
-    if (kind !== "content" && kind !== "reader") {
+    if (kind === null || kind === "page") {
       port.disconnect();
       return;
     }
@@ -660,7 +658,7 @@ export default defineBackground(() => {
     if (!isRequest(message)) return false;
     const kind = senderKind(sender, browser.runtime.id, extensionOrigin);
     if (!kind || !allowed(message.type, kind)) return false;
-    const from = kind === "reader" ? { ...sender, url: readerSource(sender.url), reader: true } : sender;
+    const from = { ...sender, url: documentUrl(kind, sender.url), reader: kind === "reader" };
     handleRequest(requestDeps, message, from).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
   });

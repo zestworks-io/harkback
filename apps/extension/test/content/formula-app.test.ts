@@ -70,6 +70,22 @@ describe("a formula looked up by the page source (the PDF reader)", () => {
     });
   }
 
+  it("dismiss closes a lookup's card and the preview, and drops what comes back", async () => {
+    let resolve: (p: FormulaPick | null) => void = () => undefined;
+    const app = reader(() => new Promise((r) => (resolve = r)));
+    await app.activate();
+    await app.offerPreview();
+    app.explain(mathRange(), { mode: "explain" });
+    expect(shadow()!.querySelector('[data-hb="card"]')).not.toBeNull();
+    expect(shadow()!.querySelector('[data-hb="preview"]')).not.toBeNull();
+    app.dismiss();
+    expect(shadow()!.querySelector('[data-hb="card"]')).toBeNull();
+    expect(shadow()!.querySelector('[data-hb="preview"]')).toBeNull();
+    resolve(null);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(starts()).toHaveLength(0);
+  });
+
   it("shows the card at once while the lookup runs, and closing it drops the lookup", async () => {
     let resolve: (p: FormulaPick | null) => void = () => undefined;
     const app = reader(() => new Promise((r) => (resolve = r)));

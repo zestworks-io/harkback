@@ -85,7 +85,6 @@ export const pages_de: Readonly<Record<string, string>> = {
   "Cloud service": "Cloud-Dienst",
   "Test connection": "Verbindung testen",
   "Connecting…": "Verbindung wird hergestellt…",
-  "Finish setup": "Einrichtung abschließen",
   "Please read and accept the notes above.": "Bitte lesen und akzeptieren Sie die Hinweise oben.",
   "Enter a valid model address and model name.": "Geben Sie eine gültige Modelladresse und einen Modellnamen ein.",
   "Access to the model address is required.": "Zugriff auf die Modelladresse ist erforderlich.",
@@ -104,13 +103,6 @@ export const pages_de: Readonly<Record<string, string>> = {
   "You've met this term": "Diesen Begriff kennen Sie schon",
   "You read about it in 2106.09685 three weeks ago. Harkback marks it in new papers and brings back what you understood then.":
     "Sie haben ihn vor drei Wochen in 2106.09685 gelesen. Harkback markiert ihn in neuen Artikeln und bringt zurück, was Sie damals verstanden haben.",
-  "You're set up": "Alles eingerichtet",
-  "Try it once:": "Probieren Sie es einmal aus:",
-  "Open an arXiv paper in Chrome, for example ": "Öffnen Sie in Chrome einen arXiv-Artikel, zum Beispiel ",
-  "Drag to select a word or phrase you want explained.": "Markieren Sie mit der Maus ein Wort oder eine Wendung, die erklärt werden soll.",
-  "Click the Explain button next to your selection, or press ":
-    "Klicken Sie auf die Schaltfläche „Erklären“ neben Ihrer Markierung oder drücken Sie ",
-  ".": ".",
   "History and search": "Verlauf und Suche",
   "Open settings": "Einstellungen öffnen",
   'PDFs work too: click the toolbar button on a PDF. An arXiv paper opens its HTML version; any other PDF opens in Harkback\'s reader. A PDF on your computer needs two approvals: turn on "Allow access to file URLs" for Harkback in chrome://extensions, then click "Allow local files" on the reader page.':
@@ -216,7 +208,7 @@ export const pages_de: Readonly<Record<string, string>> = {
   "{n} days": "{n} Tage",
   "Backed up.": "Gesichert.",
   "Backup failed: ": "Sicherung fehlgeschlagen: ",
-  "Connected. {n} models available.": "Verbunden. {n} Modelle verfügbar.",
+  "Connected. {n#one=# model|other=# models} available.": "Verbunden. {n#one=# Modell|other=# Modelle} verfügbar.",
   "The API key is invalid or lacks permission.": "Der API-Schlüssel ist ungültig oder hat keine Berechtigung.",
   "Ollama rejected the extension's origin. Set OLLAMA_ORIGINS, then restart Ollama:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}":
     "Ollama hat den Ursprung der Erweiterung abgelehnt. Setzen Sie OLLAMA_ORIGINS und starten Sie Ollama neu:\nmacOS: {mac}\nLinux: {linux}\nWindows: {windows}",
@@ -304,8 +296,6 @@ export const pages_de: Readonly<Record<string, string>> = {
   "Example only: no model was called": "Nur ein Beispiel: Es wurde kein Modell aufgerufen",
   "A low-rank adapter (LoRA) freezes the pretrained weights and trains two small matrices beside them, so only a tiny fraction of the parameters changes.":
     "Ein Low-Rank-Adapter (LoRA) friert die vortrainierten Gewichte ein und trainiert daneben zwei kleine Matrizen, sodass sich nur ein winziger Bruchteil der Parameter ändert.",
-  "Connect a model below to get explanations like this for anything you read.":
-    "Verbinden Sie unten ein Modell, um solche Erklärungen für alles zu erhalten, was Sie lesen.",
   "Try it first": "Erst ausprobieren",
   "Click the underlined term to see what an explanation looks like.":
     "Klicken Sie auf den unterstrichenen Begriff, um zu sehen, wie eine Erklärung aussieht.",
@@ -379,21 +369,17 @@ export const pages_de: Readonly<Record<string, string>> = {
   "Download model": "Modell herunterladen",
   "Runs on this computer, with no address or API key. Works best in English, Spanish and Japanese.":
     "Läuft auf diesem Computer, ohne Adresse oder API-Schlüssel. Funktioniert am besten auf Englisch, Spanisch und Japanisch.",
-  "Ships with Chrome, nothing to set up": "In Chrome enthalten, keine Einrichtung nötig",
+  "On this computer, no key": "Auf diesem Computer, ohne Schlüssel",
   "Get Chrome's built-in model ready first, or pick another service.":
     "Machen Sie zuerst das eingebaute Chrome-Modell bereit oder wählen Sie einen anderen Dienst.",
   Welcome: "Willkommen",
   "Setup progress": "Fortschritt der Einrichtung",
-  "Three steps: see what it does, see how your text is handled, then connect a model. Explanations use the language chosen above.":
-    "Drei Schritte: Sehen Sie, was Harkback tut und wie Ihr Text behandelt wird, und verbinden Sie dann ein Modell. Erklärungen verwenden die oben gewählte Sprache.",
   "Ollama and Chrome's built-in model keep text on this computer; cloud services need an API key.":
     "Ollama und das eingebaute Chrome-Modell behalten den Text auf diesem Computer; Cloud-Dienste brauchen einen API-Schlüssel.",
   "You can add more models and change options later in Settings.":
     "Weitere Modelle hinzufügen und Optionen ändern können Sie später in den Einstellungen.",
   Back: "Zurück",
   Next: "Weiter",
-  "Settings has more: extra models, per-site rules, scanned PDFs, review and data export.":
-    "In den Einstellungen finden Sie mehr: zusätzliche Modelle, Regeln pro Website, gescannte PDFs, Wiederholung und Datenexport.",
   "+ Regional research sites": "+ Regionale Forschungs-Websites",
   "Regional research sites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc and HAL, also scanned automatically.":
     "Regionale Forschungs-Websites: CNKI, J-STAGE, CiNii, KCI, SciELO, Redalyc und HAL, ebenfalls automatisch gescannt.",
@@ -493,4 +479,19 @@ export const pages_de: Readonly<Record<string, string>> = {
     "Das Finden geschieht auf deinem Computer: Kein Seitentext wird gesendet, außer du drückst Erklären oder Scannen. Danach fragt dein Browser, ob Harkback auf dieser Website erlaubt sein soll.",
   "Not now": "Jetzt nicht",
   "Explain a figure": "Abbildung erklären",
+  "Try it": "Ausprobieren",
+  "See what it does and how your text is handled, connect a model, then explain a real sentence. Explanations use the language chosen above.":
+    "Sehen Sie, was Harkback tut und wie Ihr Text behandelt wird, verbinden Sie ein Modell und lassen Sie sich dann einen echten Satz erklären. Erklärungen verwenden die oben gewählte Sprache.",
+  "Connect a model to get explanations like this for anything you read.":
+    "Verbinden Sie ein Modell, um solche Erklärungen für alles zu erhalten, was Sie lesen.",
+  "Explain “{term}”": "„{term}“ erklären",
+  "Explain a real sentence": "Einen echten Satz erklären",
+  "The model you just connected answers. You can also select any other words in it and click Explain.":
+    "Es antwortet das Modell, das Sie gerade verbunden haben. Sie können auch andere Wörter im Satz markieren und auf „Erklären“ klicken.",
+  "On your own pages": "Auf Ihren eigenen Seiten",
+  "arXiv papers work by themselves, and a term you have explained is underlined when it comes up again a few days later. Try: ":
+    "arXiv-Artikel funktionieren von selbst, und ein bereits erklärter Begriff wird unterstrichen, wenn er einige Tage später wieder vorkommt. Probieren Sie: ",
+  "On any other page, click the Harkback toolbar button first.":
+    "Klicken Sie auf jeder anderen Seite zuerst auf die Harkback-Schaltfläche in der Symbolleiste.",
+  "Shortcut to explain a selection: ": "Tastenkürzel zum Erklären einer Markierung: ",
 };

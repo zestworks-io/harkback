@@ -3,9 +3,10 @@ import type { TabMessage } from "../messaging/messages";
 import type { ContentApp } from "./app";
 
 /** The toolbar button and the shortcut reach a page through these messages; only this extension may send them. */
-export function listenForTabMessages(app: ContentApp): void {
+/** `active`: whether the page has text to act on now; without it, it always does. */
+export function listenForTabMessages(app: ContentApp, active: () => boolean = () => true): void {
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
-    if (sender.id !== browser.runtime.id) return false;
+    if (sender.id !== browser.runtime.id || !active()) return false;
     const m = message as TabMessage | null;
     if (m?.type === "hello") sendResponse(true);
     // The toolbar button and its shortcut: scan for reunions as before, and offer the preview without waiting for that scan.
