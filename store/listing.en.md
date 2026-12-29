@@ -1,9 +1,9 @@
 # Chrome Web Store listing: English
 
-**Name:** Harkback
+**Name:** Harkback: Explain Terms in Papers and Docs
 
 **Summary** (limit 132 characters):
-Explain terms while you read, remember what you understood, and get it back when you meet the term again.
+Explain terms, formulas and figures in papers, docs and lecture captions. Meet a term again and see what you understood last time.
 
 **Category:** Productivity
 
@@ -14,6 +14,13 @@ Explain terms while you read, remember what you understood, and get it back when
 Harkback is for people who read papers and technical documents. Select a term and it explains the term in the context of the paragraph you are reading. Every explanation is saved in your browser. When the same term turns up on a later page, even spelled differently, Harkback underlines it and shows what you understood last time.
 
 It does not try to be a better chatbot. It adds what a chat window lacks: memory.
+
+WHAT IT CAN EXPLAIN
+• Terms: any word or phrase you select, in the context of its paragraph.
+• Formulas: select a formula, or one symbol of it, on arXiv, Wikipedia, Stack Exchange and most technical blogs. The card says in plain words what the formula says and what each symbol means.
+• Figures, charts and tables: press Alt+Shift+F and drag a box over one. Harkback reads the text in the box on your computer and explains what the figure shows and how to read it.
+• Lecture captions: on YouTube, Coursera, edX and Panopto, turn on captions, pause and select a term in the caption line.
+• Docs sites and forums: add MDN, the Python and PyTorch documentation, Read the Docs, Wikipedia, Stack Overflow and Hacker News with one button.
 
 HOW IT WORKS
 • Select a term, then click Explain, use the right-click menu, or press Alt+Shift+E. The explanation uses the paragraph and section around the term, and quotes the page when the page defines it.

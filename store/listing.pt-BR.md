@@ -1,9 +1,9 @@
 # Página da Chrome Web Store: português (Brasil)
 
-**Nome:** Harkback
+**Nome:** Harkback: explica termos em artigos e documentação
 
 **Resumo** (limite de 132 caracteres):
-Explica termos enquanto você lê, guarda o que você entendeu e traz de volta quando você encontra o termo de novo.
+Explica termos, fórmulas e figuras em artigos, documentação e legendas de aulas, e guarda o que você entendeu.
 
 **Categoria:** Produtividade
 
@@ -14,6 +14,13 @@ Explica termos enquanto você lê, guarda o que você entendeu e traz de volta q
 O Harkback é para quem lê artigos e documentos técnicos. Selecione um termo e ele o explica no contexto do parágrafo que você está lendo. Cada explicação fica salva no seu navegador. Quando o mesmo termo aparece numa página posterior, mesmo escrito de outra forma, o Harkback o sublinha e mostra o que você entendeu da última vez.
 
 Ele não tenta ser um chatbot melhor. Acrescenta o que uma janela de chat não tem: memória.
+
+O QUE ELE PODE EXPLICAR
+• Termos: qualquer palavra ou frase que você selecionar, no contexto do parágrafo.
+• Fórmulas: selecione uma fórmula, ou um de seus símbolos, no arXiv, na Wikipédia, no Stack Exchange e na maioria dos blogs técnicos. O cartão diz em palavras simples o que a fórmula expressa e o que cada símbolo significa.
+• Figuras, gráficos e tabelas: pressione Alt+Shift+F e desenhe uma caixa. O Harkback lê no seu computador o texto da caixa e explica o que a figura mostra e como lê-la.
+• Legendas de aulas: no YouTube, Coursera, edX e Panopto, ative as legendas, pause e selecione um termo na linha da legenda.
+• Sites de documentação e fóruns: adicione com um botão MDN, a documentação do Python e do PyTorch, Read the Docs, Wikipédia, Stack Overflow e Hacker News.
 
 COMO FUNCIONA
 • Selecione um termo e clique em Explicar, use o menu de contexto ou pressione Alt+Shift+E. A explicação usa o parágrafo e a seção ao redor do termo e cita a página quando ela o define.

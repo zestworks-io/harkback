@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Harkback：解釋論文與文件中的術語"
+  },
+  "extDescription": {
+    "message": "解釋論文、文件和課程字幕中的術語、公式與圖表。再次遇到同一個術語時，顯示你上次的理解。"
+  }
+}

@@ -1,9 +1,9 @@
 # Fiche du Chrome Web Store : français
 
-**Nom :** Harkback
+**Nom :** Harkback : explique les termes des articles et des docs
 
 **Résumé** (132 caractères maximum) :
-Explique les termes pendant que vous lisez, retient ce que vous avez compris et vous le rappelle quand vous recroisez le terme.
+Explique termes, formules et figures dans les articles, les docs et les sous-titres de cours, et retient ce que vous avez compris.
 
 **Catégorie :** Productivité
 
@@ -14,6 +14,13 @@ Explique les termes pendant que vous lisez, retient ce que vous avez compris et 
 Harkback s'adresse à celles et ceux qui lisent des articles scientifiques et des documents techniques. Sélectionnez un terme : il l'explique dans le contexte du paragraphe que vous lisez. Chaque explication est enregistrée dans votre navigateur. Quand le même terme réapparaît sur une page ultérieure, même orthographié autrement, Harkback le souligne et affiche ce que vous aviez compris la dernière fois.
 
 Il ne cherche pas à être un meilleur chatbot. Il ajoute ce qui manque à une fenêtre de discussion : la mémoire.
+
+CE QU'IL PEUT EXPLIQUER
+• Termes : tout mot ou expression que vous sélectionnez, dans le contexte de son paragraphe.
+• Formules : sélectionnez une formule, ou l'un de ses symboles, sur arXiv, Wikipédia, Stack Exchange et la plupart des blogs techniques. La carte dit en mots simples ce qu'exprime la formule et ce que signifie chaque symbole.
+• Figures, graphiques et tableaux : appuyez sur Alt+Shift+F et tracez un cadre. Harkback lit sur votre ordinateur le texte du cadre et explique ce que montre la figure et comment la lire.
+• Sous-titres de cours : sur YouTube, Coursera, edX et Panopto, activez les sous-titres, mettez en pause et sélectionnez un terme dans la ligne de sous-titres.
+• Sites de documentation et forums : ajoutez en un clic MDN, la documentation de Python et de PyTorch, Read the Docs, Wikipédia, Stack Overflow et Hacker News.
 
 FONCTIONNEMENT
 • Sélectionnez un terme, puis cliquez sur Expliquer, utilisez le menu contextuel ou appuyez sur Alt+Shift+E. L'explication s'appuie sur le paragraphe et la section qui entourent le terme, et cite la page lorsque celle-ci le définit.

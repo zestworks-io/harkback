@@ -11,6 +11,8 @@ describe.skipIf(!enabled)("production manifest", () => {
 
   it("asks for no host access up front and exposes nothing to web pages", () => {
     expect(manifest.manifest_version).toBe(3);
+    expect(manifest).toMatchObject({ name: "__MSG_extName__", description: "__MSG_extDescription__", default_locale: "en" });
+    expect(existsSync(join(out, "_locales/zh_CN/messages.json"))).toBe(true);
     expect(manifest.host_permissions ?? []).toEqual([]);
     expect(manifest.optional_host_permissions).toEqual(["*://*/*", "file:///*"]);
     expect(manifest.web_accessible_resources).toBeUndefined();

@@ -102,8 +102,11 @@ export default defineConfig({
   },
   zip: { artifactTemplate: "harkback-{{version}}-{{browser}}.zip" },
   manifest: ({ mode }) => ({
-    name: "Harkback",
-    description: "Explain terms while you read, remember what you understood, and reconnect when you meet them again.",
+    // The store takes its name and summary, in every language, from here: public/_locales, kept equal to store/listing.*.md.
+    name: "__MSG_extName__",
+    short_name: "Harkback",
+    description: "__MSG_extDescription__",
+    default_locale: "en",
     homepage_url: "https://zestworks-io.github.io/harkback/",
     permissions: ["storage", "alarms", "downloads", "offscreen", "scripting", "activeTab", "contextMenus"],
     // OCR runs WebAssembly; nothing else in the policy is loosened.

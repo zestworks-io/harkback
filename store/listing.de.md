@@ -1,9 +1,9 @@
 # Chrome-Web-Store-Eintrag: Deutsch
 
-**Name:** Harkback
+**Name:** Harkback: Begriffe in Artikeln und Dokus erklären
 
 **Zusammenfassung** (höchstens 132 Zeichen):
-Erklärt Begriffe beim Lesen, merkt sich, was du verstanden hast, und holt es zurück, wenn dir der Begriff wieder begegnet.
+Erklärt Begriffe, Formeln und Abbildungen in Artikeln, Dokus und Vorlesungsuntertiteln und merkt sich, was du verstanden hast.
 
 **Kategorie:** Produktivität
 
@@ -14,6 +14,13 @@ Erklärt Begriffe beim Lesen, merkt sich, was du verstanden hast, und holt es zu
 Harkback ist für Menschen, die Fachartikel und technische Dokumente lesen. Markiere einen Begriff, und er wird im Zusammenhang des Absatzes erklärt, den du gerade liest. Jede Erklärung wird in deinem Browser gespeichert. Taucht derselbe Begriff auf einer späteren Seite wieder auf, auch anders geschrieben, unterstreicht Harkback ihn und zeigt, was du beim letzten Mal verstanden hast.
 
 Es will kein besserer Chatbot sein. Es ergänzt, was einem Chatfenster fehlt: Gedächtnis.
+
+WAS ES ERKLÄREN KANN
+• Begriffe: jedes Wort und jede Wendung, die du markierst, im Kontext des Absatzes.
+• Formeln: Markiere eine Formel oder eines ihrer Symbole auf arXiv, Wikipedia, Stack Exchange und den meisten Technikblogs. Die Karte sagt in einfachen Worten, was die Formel aussagt und was jedes Symbol bedeutet.
+• Abbildungen, Diagramme und Tabellen: Drücke Alt+Shift+F und ziehe einen Rahmen. Harkback liest den Text im Rahmen auf deinem Computer und erklärt, was die Abbildung zeigt und wie man sie liest.
+• Vorlesungsuntertitel: Schalte auf YouTube, Coursera, edX und Panopto die Untertitel ein, pausiere und markiere einen Begriff in der Untertitelzeile.
+• Dokumentationsseiten und Foren: Füge MDN, die Python- und PyTorch-Dokumentation, Read the Docs, Wikipedia, Stack Overflow und Hacker News mit einer Schaltfläche hinzu.
 
 SO FUNKTIONIERT ES
 • Markiere einen Begriff und klicke auf Erklären, nutze das Kontextmenü oder drücke Alt+Shift+E. Die Erklärung nutzt den Absatz und den Abschnitt um den Begriff und zitiert die Seite, wenn sie ihn definiert.

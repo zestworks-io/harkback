@@ -2,6 +2,13 @@ Harkback is for people who read papers and technical documents. Select a term an
 
 It does not try to be a better chatbot. It adds what a chat window lacks: memory.
 
+WHAT IT CAN EXPLAIN
+• Terms: any word or phrase you select, in the context of its paragraph.
+• Formulas: select a formula, or one symbol of it, on arXiv, Wikipedia, Stack Exchange and most technical blogs. The card says in plain words what the formula says and what each symbol means.
+• Figures, charts and tables: press Alt+Shift+F and drag a box over one. Harkback reads the text in the box on your computer and explains what the figure shows and how to read it.
+• Lecture captions: on YouTube, Coursera, edX and Panopto, turn on captions, pause and select a term in the caption line.
+• Docs sites and forums: add MDN, the Python and PyTorch documentation, Read the Docs, Wikipedia, Stack Overflow and Hacker News with one button.
+
 HOW IT WORKS
 • Select a term, then click Explain, use the right-click menu, or press Alt+Shift+E. The explanation uses the paragraph and section around the term, and quotes the page when the page defines it.
 • Review the terms you are unsure about. Harkback schedules them with the FSRS-7 memory model: grade yourself Again, Hard, Good or Easy and each term comes back just before you would forget it. Terms that build on others are reviewed in the right order, and a confused term points to the prerequisites you may be missing. Right-click the toolbar icon to open Review or History.
