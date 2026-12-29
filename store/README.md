@@ -23,4 +23,6 @@ Everything the dashboard asks for, in one place. Files here are inputs for you t
 4. If the interface or the screenshots changed: `pnpm --filter @harkback/extension store-assets` rewrites `assets/`. It builds the e2e extension and uses a stub model, so no key is needed.
 5. Dashboard → New item → upload the zip → fill the Store listing, Privacy practices and Distribution tabs from the table above → Submit for review.
 
+Do not list the names of supported sites in a description: the store rejected a submission in December 2026 for that as "keyword spam". Say what kind of site it is; the full list is in the README.
+
 Reviews of extensions with optional access to all sites take longer than average; answer any reviewer email from the account that owns the item.

@@ -36,9 +36,11 @@ describe("store listings", () => {
     expect(lines[5]).toBe(summary);
   });
 
-  it.each(listings)("%s: the description names figures, lecture captions and docs sites, and is as complete as the English one", (lang) => {
+  it.each(listings)("%s: the description names figures, lists no site names as keywords, and is as complete as the English one", (lang) => {
     const text = read(lang);
-    for (const name of ["Alt+Shift+F", "Coursera", "Panopto", "PyTorch", "Stack Overflow"]) expect(text).toContain(name);
+    expect(text).toContain("Alt+Shift+F");
+    // The store rejected a submission for "keyword spam" because of a list of sites like these.
+    for (const name of ["MDN", "PyTorch", "Stack Overflow", "Hacker News", "Coursera", "PubMed"]) expect(text).not.toContain(name);
     expect(bullets(text)).toBe(bullets(read("en")));
     // The store's limit for a description.
     expect(text.length).toBeLessThan(16_000);

@@ -17,10 +17,10 @@ Es will kein besserer Chatbot sein. Es ergänzt, was einem Chatfenster fehlt: Ge
 
 WAS ES ERKLÄREN KANN
 • Begriffe: jedes Wort und jede Wendung, die du markierst, im Kontext des Absatzes.
-• Formeln: Markiere eine Formel oder eines ihrer Symbole auf arXiv, Wikipedia, Stack Exchange und den meisten Technikblogs. Die Karte sagt in einfachen Worten, was die Formel aussagt und was jedes Symbol bedeutet.
+• Formeln: Markiere eine Formel oder eines ihrer Symbole auf arXiv und den meisten Technikblogs. Die Karte sagt in einfachen Worten, was die Formel aussagt und was jedes Symbol bedeutet.
 • Abbildungen, Diagramme und Tabellen: Drücke Alt+Shift+F und ziehe einen Rahmen. Harkback liest den Text im Rahmen auf deinem Computer und erklärt, was die Abbildung zeigt und wie man sie liest.
-• Vorlesungsuntertitel: Schalte auf YouTube, Coursera, edX und Panopto die Untertitel ein, pausiere und markiere einen Begriff in der Untertitelzeile.
-• Dokumentationsseiten und Foren: Füge MDN, die Python- und PyTorch-Dokumentation, Read the Docs, Wikipedia, Stack Overflow und Hacker News mit einer Schaltfläche hinzu.
+• Vorlesungsuntertitel: Schalte auf YouTube und gängigen Kursplattformen die Untertitel ein, pausiere und markiere einen Begriff in der Untertitelzeile.
+• Dokumentationsseiten und Foren: Füge gängige Seiten mit einer Schaltfläche hinzu oder erlaube jede andere Website selbst.
 
 SO FUNKTIONIERT ES
 • Markiere einen Begriff und klicke auf Erklären, nutze das Kontextmenü oder drücke Alt+Shift+E. Die Erklärung nutzt den Absatz und den Abschnitt um den Begriff und zitiert die Seite, wenn sie ihn definiert.
@@ -32,7 +32,7 @@ SO FUNKTIONIERT ES
 • Trage zur Datenallmende bei: Harkback erstellt aus deinen Nachschlagevorgängen in offen lizenzierten arXiv- und DOI-Artikeln eine anonyme Datei (Kennung des Artikels, Begriff, Fachgebiet, wie gut du ihn verstanden hast, der Monat), zeigt sie dir vollständig und speichert sie auf deinem Computer.
 
 PDFS UND FACHARTIKEL
-arXiv-Artikel funktionieren automatisch. Andere PDFs öffnen sich in Harkbacks eigenem Reader, mit gesetzten Formeln. Gescannte PDFs werden beim Scrollen per OCR auf deinem Computer gelesen und verhalten sich dann wie Text. Englisch ist eingebaut; weitere Sprachen lädst du einmalig aus einer Liste herunter. Andere Websites werden nur gescannt, wenn du auf die Schaltfläche in der Symbolleiste klickst oder die Website erlaubst. Unter Einstellungen → Websites kannst du außerdem GitHub (READMEs, Issues und Pull Requests), Notion, Google Docs (veröffentlichte oder mobile Ansicht) und YouTube-Untertitel hinzufügen oder gängige Forschungsseiten wie bioRxiv, PubMed und OpenReview mit einer Schaltfläche ergänzen. In den automatischen Untertiteln von YouTube werden Begriffe auch dann erkannt, wenn die Spracherkennung sie kleinschreibt, Buchstabe für Buchstabe ausschreibt oder leicht falsch versteht.
+arXiv-Artikel funktionieren automatisch. Andere PDFs öffnen sich in Harkbacks eigenem Reader, mit gesetzten Formeln. Gescannte PDFs werden beim Scrollen per OCR auf deinem Computer gelesen und verhalten sich dann wie Text. Englisch ist eingebaut; weitere Sprachen lädst du einmalig aus einer Liste herunter. Andere Websites werden nur gescannt, wenn du auf die Schaltfläche in der Symbolleiste klickst oder die Website erlaubst. Unter Einstellungen → Websites kannst du außerdem GitHub (READMEs, Issues und Pull Requests), Notion, Google Docs (veröffentlichte oder mobile Ansicht) und YouTube-Untertitel hinzufügen oder gängige Forschungsseiten mit einer Schaltfläche ergänzen. In den automatischen Untertiteln von YouTube werden Begriffe auch dann erkannt, wenn die Spracherkennung sie kleinschreibt, Buchstabe für Buchstabe ausschreibt oder leicht falsch versteht.
 
 DU WÄHLST DAS MODELL
 Harkback hat keinen Server und kein Konto. Du verbindest dein eigenes Modell: entweder eines, das auf deinem Computer läuft, sodass dein Text ihn nie verlässt, oder einen gehosteten Dienst, den du mit deinem eigenen API-Schlüssel nutzt. Auch Modelle in deinem eigenen Netzwerk funktionieren. Das in Chrome eingebaute Modell (Gemini Nano) läuft auf deinem Computer, ohne dass etwas eingerichtet werden muss. Es ist ein kleines Modell, also langsamer als ein Cloud-Modell und am besten für kurze Erklärungen.

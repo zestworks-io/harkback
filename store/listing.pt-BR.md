@@ -17,10 +17,10 @@ Ele não tenta ser um chatbot melhor. Acrescenta o que uma janela de chat não t
 
 O QUE ELE PODE EXPLICAR
 • Termos: qualquer palavra ou frase que você selecionar, no contexto do parágrafo.
-• Fórmulas: selecione uma fórmula, ou um de seus símbolos, no arXiv, na Wikipédia, no Stack Exchange e na maioria dos blogs técnicos. O cartão diz em palavras simples o que a fórmula expressa e o que cada símbolo significa.
+• Fórmulas: selecione uma fórmula, ou um de seus símbolos, no arXiv e na maioria dos blogs técnicos. O cartão diz em palavras simples o que a fórmula expressa e o que cada símbolo significa.
 • Figuras, gráficos e tabelas: pressione Alt+Shift+F e desenhe uma caixa. O Harkback lê no seu computador o texto da caixa e explica o que a figura mostra e como lê-la.
-• Legendas de aulas: no YouTube, Coursera, edX e Panopto, ative as legendas, pause e selecione um termo na linha da legenda.
-• Sites de documentação e fóruns: adicione com um botão MDN, a documentação do Python e do PyTorch, Read the Docs, Wikipédia, Stack Overflow e Hacker News.
+• Legendas de aulas: no YouTube e nas plataformas de cursos mais comuns, ative as legendas, pause e selecione um termo na linha da legenda.
+• Sites de documentação e fóruns: adicione os mais comuns com um botão ou permita você mesmo qualquer outro site.
 
 COMO FUNCIONA
 • Selecione um termo e clique em Explicar, use o menu de contexto ou pressione Alt+Shift+E. A explicação usa o parágrafo e a seção ao redor do termo e cita a página quando ela o define.
@@ -32,7 +32,7 @@ COMO FUNCIONA
 • Contribua para o acervo comum de dados: o Harkback monta um arquivo anônimo a partir das suas consultas em artigos do arXiv e com DOI que têm licença aberta (identificador do artigo, termo, área, o quanto você entendeu, o mês), mostra tudo para você e o salva no seu computador.
 
 PDFS E ARTIGOS
-Artigos do arXiv funcionam automaticamente. Outros PDFs abrem no leitor próprio do Harkback, com as fórmulas tipografadas. PDFs escaneados são lidos com OCR no seu computador enquanto você rola a página e depois se comportam como texto. O inglês já vem incluído; os outros idiomas são baixados uma vez a partir de uma lista. Outros sites só são escaneados quando você clica no botão da barra de ferramentas ou permite o site. Em Configurações → Sites você também pode adicionar o GitHub (READMEs, issues e pull requests), o Notion, o Google Docs (visualização publicada ou para celular) e as legendas do YouTube, ou adicionar com um botão sites de pesquisa comuns como bioRxiv, PubMed e OpenReview. Nas legendas automáticas do YouTube, os termos são reconhecidos mesmo quando o reconhecimento de fala os escreve em minúsculas, soletra letra por letra ou os ouve um pouco errado.
+Artigos do arXiv funcionam automaticamente. Outros PDFs abrem no leitor próprio do Harkback, com as fórmulas tipografadas. PDFs escaneados são lidos com OCR no seu computador enquanto você rola a página e depois se comportam como texto. O inglês já vem incluído; os outros idiomas são baixados uma vez a partir de uma lista. Outros sites só são escaneados quando você clica no botão da barra de ferramentas ou permite o site. Em Configurações → Sites você também pode adicionar o GitHub (READMEs, issues e pull requests), o Notion, o Google Docs (visualização publicada ou para celular) e as legendas do YouTube, ou adicionar com um botão sites de pesquisa comuns. Nas legendas automáticas do YouTube, os termos são reconhecidos mesmo quando o reconhecimento de fala os escreve em minúsculas, soletra letra por letra ou os ouve um pouco errado.
 
 VOCÊ ESCOLHE O MODELO
 O Harkback não tem servidor nem conta. Você conecta o seu próprio modelo: um que roda no seu computador, de modo que seu texto nunca sai dele, ou um serviço hospedado que você usa com a sua própria chave de API. Modelos da sua própria rede também funcionam. O modelo integrado do Chrome (Gemini Nano) roda no seu computador sem nada para configurar. É um modelo pequeno, então é mais lento que um modelo na nuvem e serve melhor para explicações curtas.
