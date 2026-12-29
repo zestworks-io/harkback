@@ -51,7 +51,7 @@ Small local models may write weaker concept cards (relations and aliases). That 
 
 ## Chrome's built-in model
 
-**Chrome built-in (Gemini Nano)** runs on your computer through Chrome's Prompt API. It needs no address or API key, and counts as a local model, so a sensitive source can use it. Chrome only starts the download from a click, so use **Download model** in onboarding or settings; until it is ready a request says so instead of failing.
+**Chrome built-in (Gemini Nano)** runs on your computer through Chrome's Prompt API. It needs no address or API key, and counts as a local model, so a sensitive source can use it. Chrome only starts the download from a click, so use **Download model** in onboarding or settings. Onboarding preselects it when your device can run it, which takes about 22 GB of free disk space. Until it is ready a request says so instead of failing.
 
 It is a small model. Expect it to be slower than a cloud model, especially on the first request, and its answers to be simpler. It suits short explanations; use a cloud or Ollama model for longer ones. It works best in English, Spanish and Japanese (German and French are also accepted), and its small window means a prompt that does not fit is reported, not cut.
 

@@ -2,6 +2,25 @@
 
 All notable changes to Harkback. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Setup ends with a real explanation.** A fourth step, _Try it_, shows a sentence from a paper. Click _Explain_, or select any words in it, and the model you just connected explains it in the same card as on a web page. The look-up is saved in your history. If the model fails, _Back_ takes you to the choice of model. _Done_ ends setup and opens your history.
+
+### Changed
+
+- **Chrome's built-in model comes first in setup** when your device can run it and you have no model yet. Elsewhere setup starts with Ollama, as before.
+- **The name says what Harkback does.** The store and the browser's list of extensions now show "Harkback: Explain Terms in Papers and Docs", with the name and summary in ten languages.
+
+### Fixed
+
+- A download of Chrome's built-in model that was already under way when setup opened stayed at 0%; press _Download model_ to follow it.
+- On a formula's card, a symbol's row no longer closes when the page scrolls under a still pointer, which took _Show on page_ away, and the card no longer jumps as its buttons appear.
+- In setup, a message such as "Get Chrome's built-in model ready first" goes away once you pick another service, change the address or key, or start the download.
+- Testing a connection that offers a single model says "1 model", not "1 models".
+- Picking _Custom_ in setup after Chrome's built-in model no longer fills in an address that cannot be used.
+
 ## 1.0.14 - 2026-12-11
 
 ### Added

@@ -51,7 +51,7 @@ Complicated layouts (tables, three or more columns) may split paragraphs imperfe
 
 ## Settings says setup is not finished
 
-You left onboarding before **Finish**. Follow _Continue setup_ on the settings page to finish it.
+You left onboarding before a model was saved. Follow _Continue setup_ on the settings page to finish it.
 
 ## Contribute says no paper can be contributed
 

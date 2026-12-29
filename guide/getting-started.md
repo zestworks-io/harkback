@@ -21,15 +21,16 @@ After you pull new code, run the build again and press the reload icon on the ex
 
 ## 2. Connect a model
 
-Harkback has no server. It needs a model to write explanations, and you choose which one. The onboarding page is a three-step stepper; a finished step shows a ✓ and can be clicked to go back.
+Harkback has no server. It needs a model to write explanations, and you choose which one. The onboarding page is a four-step stepper; a finished step shows a ✓ and can be clicked to go back.
 
 1. **Welcome.** See an example reunion hint, and click the underlined term to see what an explanation looks like. No model is called.
 2. **Privacy.** Read where your text goes and tick the consent box. **Next** stays disabled until you do.
-3. **Model.** Pick a provider; the address fills in. Paste an API key if the provider needs one (Ollama and Chrome's built-in model do not). Press **Test connection**, and Chrome asks whether Harkback may reach that address; allow it. A spinner and "Connecting…" show while the test runs, and the button is off until it ends. Then press **Finish**.
+3. **Model.** Pick a provider; the address fills in. Paste an API key if the provider needs one (Ollama and Chrome's built-in model do not). Press **Test connection**, and Chrome asks whether Harkback may reach that address; allow it. A spinner and "Connecting…" show while the test runs, and the button is off until it ends. Then press **Next**.
+4. **Try it.** Click **Explain “attention mechanisms”**, or select any other words in the sentence and click **Explain**. The model you just connected answers, and the explanation is saved in your history. If it fails, **Back** takes you to the choice of model. **Done** ends setup and opens your history.
 
-**Chrome built-in (Gemini Nano)** needs no address or key. Selecting it shows the model's status and a **Download model** button; **Finish** waits until the download is done. It is a small model that runs on your computer, so expect it to be slower than a cloud model, especially on the first request, with simpler answers. It suits short explanations.
+**Chrome built-in (Gemini Nano)** needs no address or key. Selecting it shows the model's status and a **Download model** button; **Next** waits until the download is done. It is preselected when your device can run it; Chrome needs about 22 GB of free disk space to download it. It is a small model that runs on your computer, so expect it to be slower than a cloud model, especially on the first request, with simpler answers. It suits short explanations.
 
-You can add more models and change options later on the settings page. Running onboarding again updates the model you already have; it does not add a second copy. If you leave setup before **Finish**, the settings page says that setup is not finished and links back to it. The Privacy card in settings shows when you agreed to the privacy notes.
+You can add more models and change options later on the settings page. Running onboarding again updates the model you already have; it does not add a second copy. If you leave setup before the model is saved, the settings page says that setup is not finished and links back to it. The Privacy card in settings shows when you agreed to the privacy notes.
 
 The easiest free option is a local [Ollama](https://ollama.com) model. It needs one extra step, because Ollama refuses requests from browser extensions until you allow the extension's origin. The Test button shows the exact command for your system. See [Models and providers](models.md) for every provider and for running a model on another computer in your home network.
 

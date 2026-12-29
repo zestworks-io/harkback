@@ -71,7 +71,7 @@ Keep `packages/core` and `packages/spec` free of browser APIs. They run in plain
 
 ### Who may ask for what
 
-`lib/messaging/sender-auth.ts` classifies each sender as `content` (a content script, identified by its tab), `page` (an extension page, identified by its URL) or `reader` (the reader page, which acts for the PDF it shows). Destructive and bulk requests (`delete-encounter`, `merge-concepts`, `split-concept`, `confirm-edge`, `record-consent`, `import-events`, `backup-now`, …) are accepted from `page` only. `mark-normal` is the exception: the lock on a page may send it too. A web page cannot reach any of this: the extension exposes no web-accessible resources and no external messaging.
+`lib/messaging/sender-auth.ts` classifies each sender as `content` (a content script, identified by its tab), `page` (an extension page, identified by its URL), `reader` (the reader page, which acts for the PDF it shows) or `setup` (the onboarding page, whose last step explains a sentence for the paper it quotes; besides what a content script may send, it may only save settings). Destructive and bulk requests (`delete-encounter`, `merge-concepts`, `split-concept`, `confirm-edge`, `record-consent`, `import-events`, `backup-now`, …) are accepted from `page` only. `mark-normal` is the exception: the lock on a page may send it too. A web page cannot reach any of this: the extension exposes no web-accessible resources and no external messaging.
 
 ## An explanation, step by step
 

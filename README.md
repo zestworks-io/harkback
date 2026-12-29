@@ -171,7 +171,7 @@ Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**,
 
 ## Connect a model
 
-Onboarding is three steps: **Welcome** (an example reunion hint and a built-in example explanation you can try without calling any model), **Privacy** (where your text goes; you must tick the consent box before _Next_ is enabled) and **Model** (pick a provider, then _Finish_). Running onboarding again updates the model you already have instead of adding a copy. If you leave setup before the end, the settings page says so and links back to it. You can add more models and change options later on the settings page, which also sets rate limits, reunion hints and how long a model may stay quiet before a request is given up.
+Onboarding is four steps: **Welcome** (an example reunion hint and a built-in example explanation you can try without calling any model), **Privacy** (where your text goes; you must tick the consent box before _Next_ is enabled), **Model** (pick a provider; Chrome's built-in model is preselected where your device can run it) and **Try it** (explain a real sentence with the model you just connected). Running onboarding again updates the model you already have instead of adding a copy. If you leave setup before the end, the settings page says so and links back to it. You can add more models and change options later on the settings page, which also sets rate limits, reunion hints and how long a model may stay quiet before a request is given up.
 
 ![The settings page with one model: name, model, address, API key and a Test connection button](assets/settings.png)
 
