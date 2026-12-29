@@ -89,7 +89,13 @@ export function formulaBlock(view: FormulaView): HTMLElement {
   return box;
 }
 
-function symbolRow(lang: Lang, s: FormulaSymbol, formula: HTMLElement, view: FormulaView): HTMLElement {
+interface SymbolRow {
+  el: HTMLElement;
+  on(): void;
+  off(): void;
+}
+
+function symbolRow(lang: Lang, s: FormulaSymbol, formula: HTMLElement, view: FormulaView): SymbolRow {
   const detail = h("div", { className: "hb-sym-detail", hidden: true });
   if (s.quote) {
     const quote = s.quote;
@@ -115,7 +121,6 @@ function symbolRow(lang: Lang, s: FormulaSymbol, formula: HTMLElement, view: For
   );
   const places = placesOf(formula, s.tex);
   const on = () => {
-    for (const other of formula.querySelectorAll(".hb-hl")) other.classList.remove("hb-hl");
     for (const p of places) p.classList.add("hb-hl");
     row.classList.add("hb-on");
     detail.hidden = detail.childElementCount === 0;
@@ -125,20 +130,57 @@ function symbolRow(lang: Lang, s: FormulaSymbol, formula: HTMLElement, view: For
     row.classList.remove("hb-on");
     detail.hidden = true;
   };
-  row.addEventListener("mouseenter", on);
-  row.addEventListener("focus", on);
-  row.addEventListener("mouseleave", off);
-  row.addEventListener("blur", (e) => {
-    // Moving to the row's own Show on page button keeps it open.
-    if (!row.contains((e as FocusEvent).relatedTarget as Node | null)) off();
+  return { el: row, on, off };
+}
+
+/**
+ * The rows, of which the one pointed at or focused is open. Only a pointer that moves changes it: when the page scrolls or the
+ * card grows under a still pointer, the browser reports the pointer as leaving, and closing the row then would take its button
+ * away from under the reader's hand.
+ */
+function symbolRows(rows: readonly SymbolRow[]): HTMLElement {
+  const box = h("div", { className: "hb-syms", "data-hb": "symbols" }, ...rows.map((r) => r.el));
+  let open: SymbolRow | undefined;
+  const show = (row: SymbolRow | undefined): void => {
+    if (row === open) return;
+    open?.off();
+    open = row;
+    open?.on();
+  };
+  let at = "";
+  const moved = (e: MouseEvent): boolean => {
+    const now = `${e.screenX},${e.screenY}`;
+    if (now === at) return false;
+    at = now;
+    return true;
+  };
+  box.addEventListener("mousemove", (e) => {
+    if (moved(e)) show(rows.find((r) => r.el.contains(e.target as Node)));
   });
-  return row;
+  box.addEventListener("mouseleave", (e) => {
+    if (moved(e)) return show(undefined);
+    // The rows moved away from the pointer: decide once it moves again.
+    const next = (m: MouseEvent): void => {
+      if (m.screenX === e.screenX && m.screenY === e.screenY) return;
+      document.removeEventListener("mousemove", next, true);
+      if (!box.matches(":hover")) show(undefined);
+    };
+    document.addEventListener("mousemove", next, true);
+  });
+  for (const row of rows) {
+    row.el.addEventListener("focus", () => show(row));
+    row.el.addEventListener("focusout", (e) => {
+      // Moving to the row's own Show on page button keeps it open.
+      if (open === row && !row.el.contains(e.relatedTarget as Node | null)) show(undefined);
+    });
+  }
+  return box;
 }
 
 /** The body of a formula's card: the formula, what it says, and a row per symbol. */
 export function formulaBody(lang: Lang, view: FormulaView, result: FormulaResult): HTMLElement[] {
   const formula = formulaBlock(view);
-  const rows = h("div", { className: "hb-syms", "data-hb": "symbols" }, ...result.symbols.map((s) => symbolRow(lang, s, formula, view)));
+  const rows = symbolRows(result.symbols.map((s) => symbolRow(lang, s, formula, view)));
   const gist = h(
     "p",
     { className: "hb-gist", "data-hb": "formula-gist", dir: "auto" },

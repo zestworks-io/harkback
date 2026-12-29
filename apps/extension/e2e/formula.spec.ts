@@ -95,6 +95,24 @@ test("pointing at a symbol lights it up in the formula, and Show on page marks i
   await expect(page.locator("[data-hb=evidence-mark]").first()).toBeVisible();
 });
 
+test("a symbol's row stays open when the page scrolls under a still pointer", async ({ context, sw, stub }) => {
+  await seedSettings(sw, stubSettings(stub.url));
+  stub.queue.push(attentionReply);
+  const page = await openArxiv(context, "1706.03762");
+  await explainContents(page, sw, "#m-attention");
+  const row = page.locator("[data-hb=symbol][data-tex='d_{k}']");
+  await row.hover();
+  await expect(row.locator("[data-hb=show-evidence]")).toBeVisible();
+  const before = await page.evaluate(() => scrollY);
+  await page.evaluate(() => scrollBy({ top: scrollY > 100 ? -100 : 100, behavior: "instant" }));
+  expect(await page.evaluate(() => scrollY)).not.toBe(before);
+  // Long enough for the browser to report the pointer as leaving the row.
+  await page.waitForTimeout(500);
+  await expect(row.locator("[data-hb=show-evidence]")).toBeVisible();
+  await page.mouse.move(2, 2);
+  await expect(row.locator("[data-hb=show-evidence]")).toBeHidden();
+});
+
 test("a symbol has its own card, which leads to the whole formula", async ({ context, sw, stub }) => {
   await seedSettings(sw, stubSettings(stub.url));
   stub.queue.push(symbolReply, attentionReply);

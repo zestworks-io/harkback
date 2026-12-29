@@ -140,10 +140,12 @@ export class ExplainCard {
     this.written(formulaBody(this.lang, view, result));
   }
 
-  /** The whole of a formula's or a figure's explanation, in place of what was streamed. */
+  /**
+   * The whole of a formula's or a figure's explanation, in place of what was streamed. Stop stays until `formulaDone` puts the
+   * card's actions in its place, a moment later: without it the bar would close and open again, and the text jump.
+   */
   private written(body: HTMLElement[]): void {
     this.hasText = true;
-    this.footer.querySelector('[data-hb="stop"]')?.remove();
     this.body.classList.remove("hb-loading");
     this.body.replaceChildren(...body);
   }

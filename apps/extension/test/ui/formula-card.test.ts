@@ -42,6 +42,15 @@ function setup(view: Partial<FormulaView> = {}) {
   return { card, handlers, q, row, showOnPage };
 }
 
+let x = 0;
+const mouse = (el: Element, type: string, bubbles: boolean) =>
+  el.dispatchEvent(new MouseEvent(type, { bubbles, composed: true, screenX: x, screenY: 0 }));
+/** The pointer moves onto a row, or off all of them. */
+const pointAt = (row: Element) => (x++, mouse(row, "mousemove", true));
+const pointAway = (row: Element) => (x++, mouse(row.parentElement!, "mouseleave", false));
+/** The rows move from under a pointer that is still: the browser reports it as leaving. */
+const slideAway = (row: Element) => mouse(row.parentElement!, "mouseleave", false);
+
 describe("ExplainCard for a formula", () => {
   it("shows the gist, a row per symbol and the formula's buttons, and nothing about recording", () => {
     const { q, card } = setup();
@@ -57,12 +66,47 @@ describe("ExplainCard for a formula", () => {
 
   it("highlights every place of a symbol in the formula while its row is pointed at, and shows its quote", () => {
     const { row, card } = setup();
-    row("Q").dispatchEvent(new Event("mouseenter"));
+    pointAt(row("Q"));
     const lit = [...card.el.querySelectorAll(".hb-hl")];
     expect(lit.map((e) => e.textContent)).toEqual(["Q", "Q"]);
     expect(row("Q").querySelector('[data-hb="symbol-quote"]')!.textContent).toContain("matrices of queries");
-    row("Q").dispatchEvent(new Event("mouseleave"));
+    pointAway(row("Q"));
     expect(card.el.querySelectorAll(".hb-hl")).toHaveLength(0);
+  });
+
+  it("keeps a row open when it moves away from a still pointer, until the pointer moves again", () => {
+    const { card, row } = setup();
+    const shown = () => [...card.el.querySelectorAll<HTMLElement>(".hb-sym.hb-on")].map((r) => r.dataset.tex);
+    pointAt(row("Q"));
+    slideAway(row("Q"));
+    expect(shown()).toEqual(["Q"]);
+    // Another row slides under the pointer: still nothing the reader did.
+    mouse(row("K"), "mousemove", true);
+    expect(shown()).toEqual(["Q"]);
+    x++;
+    mouse(document.body, "mousemove", true);
+    expect(shown()).toEqual([]);
+    pointAt(row("Q"));
+    pointAt(row("K"));
+    expect(shown()).toEqual(["K"]);
+  });
+
+  it("opens the focused row, and closes it when the focus leaves it", () => {
+    const { row } = setup();
+    row("Q").dispatchEvent(new FocusEvent("focus"));
+    expect(row("Q").classList.contains("hb-on")).toBe(true);
+    row("Q").dispatchEvent(new FocusEvent("focusout", { relatedTarget: row("Q").querySelector("button") }));
+    expect(row("Q").classList.contains("hb-on")).toBe(true);
+    row("Q").dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
+    expect(row("Q").classList.contains("hb-on")).toBe(false);
+  });
+
+  it("keeps the bar with the buttons filled between the answer and its actions, so the text does not jump", () => {
+    const card = new ExplainCard("en", {} as ExplainCardHandlers);
+    card.setFormula({ tex: TEX }, result);
+    expect(card.el.querySelector(".hb-footer")!.childElementCount).toBeGreaterThan(0);
+    card.formulaDone(false);
+    expect(card.el.querySelector('[data-hb="stop"]')).toBeNull();
   });
 
   it("highlights a symbol with its subscript, and not the base of another symbol", () => {
@@ -76,7 +120,7 @@ describe("ExplainCard for a formula", () => {
 
   it("highlights nothing for a symbol it cannot find in the formula", () => {
     const { row, card } = setup();
-    row("Z").dispatchEvent(new Event("mouseenter"));
+    pointAt(row("Z"));
     expect(card.el.querySelectorAll(".hb-hl")).toHaveLength(0);
   });
 
@@ -90,11 +134,11 @@ describe("ExplainCard for a formula", () => {
 
   it("shows the quote on the page when asked, and only offers that when the page has it", () => {
     const { row, showOnPage } = setup();
-    row("d_{k}").dispatchEvent(new Event("mouseenter"));
+    pointAt(row("d_{k}"));
     row("d_{k}").querySelector<HTMLElement>('[data-hb="show-evidence"]')!.click();
     expect(showOnPage).toHaveBeenCalledWith("Let d_{k} denote the dimension of the queries and keys");
     const other = setup({ showOnPage: undefined });
-    other.row("Q").dispatchEvent(new Event("mouseenter"));
+    pointAt(other.row("Q"));
     expect(other.row("Q").querySelector('[data-hb="symbol-quote"]')).not.toBeNull();
     expect(other.row("Q").querySelector('[data-hb="show-evidence"]')).toBeNull();
   });
@@ -148,7 +192,7 @@ describe("ExplainCard: the copy of the page's formula", () => {
 
   it("does not light up the script of another symbol", () => {
     const card = show();
-    card.el.querySelector<HTMLElement>('[data-hb="symbol"]')!.dispatchEvent(new Event("mouseenter"));
+    pointAt(card.el.querySelector<HTMLElement>('[data-hb="symbol"]')!);
     const lit = [...card.el.querySelectorAll(".hb-hl")];
     expect(lit).toHaveLength(1);
     expect(lit[0]!.parentElement!.localName).toBe("mrow");
